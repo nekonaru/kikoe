@@ -17,6 +17,7 @@ A bug hunt release. Every fix below was traced in code and covered where it coul
 - **Model download progress is visible on desktop and CLI.** curl draws its progress bar on stderr, which the pipe never captured, and the parser could not read the bar format anyway. Both are fixed, and a failed resume no longer leaves a `.part` file that makes every retry fail forever.
 - **History entries can no longer overwrite each other.** Ids were derived from milliseconds, so two entries in the same millisecond collided and the second file replaced the first. Ids now use microseconds plus a counter.
 - **Android decoder no longer leaks a file descriptor or codec** when decoding fails partway, and the saved location now reports the real file name MediaStore chose for duplicates.
+- **The storage notice now actually appears on first launch.** It was checked once on the first frame, before the platform reported the storage state, so on Android 9 and below the permission prompt never showed. It now retries on state changes until it has been handled once.
 
 ### Improvements
 

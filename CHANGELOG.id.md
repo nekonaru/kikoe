@@ -17,6 +17,7 @@ Rilis hasil perburuan bug. Setiap perbaikan di bawah ditelusuri di kode dan diuj
 - **Progres unduhan model terlihat di desktop dan CLI.** curl menggambar bar progresnya di stderr yang tidak pernah ditangkap pipe, dan parser-nya juga tidak bisa membaca format bar tersebut. Keduanya diperbaiki, dan resume yang gagal tidak lagi meninggalkan file `.part` yang membuat semua percobaan berikutnya gagal selamanya.
 - **Entri riwayat tidak bisa lagi saling menimpa.** Id diturunkan dari milidetik, sehingga dua entri pada milidetik yang sama bentrok dan file kedua menggantikan yang pertama. Id kini memakai mikrodetik plus penghitung.
 - **Decoder Android tidak lagi membocorkan file descriptor atau codec** saat decode gagal di tengah jalan, dan lokasi simpan kini melaporkan nama file sebenarnya yang dipilih MediaStore untuk duplikat.
+- **Notifikasi izin penyimpanan kini benar-benar muncul saat peluncuran pertama.** Pemeriksaannya hanya sekali pada frame pertama, sebelum platform melaporkan status penyimpanan, sehingga di Android 9 ke bawah prompt izin tidak pernah tampil. Kini dicoba ulang pada setiap perubahan state sampai tertangani sekali.
 
 ### Peningkatan
 
