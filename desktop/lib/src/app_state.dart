@@ -20,11 +20,12 @@ import 'eta.dart';
 import 'history_store.dart';
 
 class AppState extends ChangeNotifier {
-  AppState() {
-    _sub = transcriber.events.listen(_onEvent);
+  AppState({Transcriber? transcriber})
+      : transcriber = transcriber ?? Transcriber() {
+    _sub = this.transcriber.events.listen(_onEvent);
   }
 
-  final Transcriber transcriber = Transcriber();
+  final Transcriber transcriber;
   StreamSubscription<TranscriberEvent>? _sub;
 
   final List<QueueItem> items = [];
@@ -379,7 +380,25 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// Cancels through the shared engine pointer. The worker isolate is blocked
+  /// inside whisper_full while a job runs, so it cannot process a cancel
+  /// message until the job is already over. The native flag is atomic and
+  /// checked by whisper.cpp's abort callback. Overridden in tests.
+  @protected
+  void cancelNativeEngine(int address) {
+    KikoeFFI.load().cancel(Pointer<Void>.fromAddress(address));
+  }
+
   void cancelCurrent() {
+    final address = _currentEnginePtr();
+    if (address != null) {
+      try {
+        cancelNativeEngine(address);
+        return;
+      } catch (_) {
+        // Fall through to the worker message.
+      }
+    }
     transcriber.cancel();
   }
 

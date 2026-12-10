@@ -66,7 +66,7 @@ class ModelDownloader {
     if (existing > 0) {
       request.headers['range'] = 'bytes=$existing-';
     }
-    request.headers['user-agent'] = 'kikoe/0.1';
+    request.headers['user-agent'] = 'kikoe';
 
     final client = http.Client();
     http.StreamedResponse response;
@@ -92,7 +92,8 @@ class ModelDownloader {
       await for (final chunk in response.stream) {
         await sink.writeFrom(chunk);
         received += chunk.length;
-        onProgress?.call(total == 0 ? 0 : (received * 100) ~/ total);
+        // A server may send more than the registry size; never exceed 100.
+        onProgress?.call(total == 0 ? 0 : ((received * 100) ~/ total).clamp(0, 100));
       }
     } finally {
       await sink.close();

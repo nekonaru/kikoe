@@ -1,5 +1,6 @@
 #include "../core/src/audio/wav_reader.h"
 #include "../core/src/engine/engine.h"
+#include "../core/src/engine/word_merge.h"
 #include "../core/src/error.h"
 #include "kikoe.h"
 
@@ -166,6 +167,46 @@ void test_transcribe_with_model_if_present()
     std::printf("transcribed %zu segments\n", segments.size());
 }
 
+void test_word_merge_combines_bpe_pieces()
+{
+    std::vector<kikoe::Word> words;
+    kikoe::append_token_to_words(words, " Amer", 100, 200);
+    kikoe::append_token_to_words(words, "ican", 200, 260);
+    kikoe::append_token_to_words(words, "s", 260, 300);
+    kikoe::append_token_to_words(words, " ask", 300, 400);
+    kikoe::finalize_words(words);
+
+    assert(words.size() == 2);
+    assert(words[0].text == "Americans");
+    assert(words[0].start_ms == 100);
+    assert(words[0].end_ms == 300);
+    assert(words[1].text == "ask");
+}
+
+void test_word_merge_keeps_punctuation_and_drops_spaces()
+{
+    std::vector<kikoe::Word> words;
+    kikoe::append_token_to_words(words, " country", 0, 100);
+    kikoe::append_token_to_words(words, ".", 100, 120);
+    kikoe::append_token_to_words(words, " ", 120, 130);
+    kikoe::finalize_words(words);
+
+    assert(words.size() == 1);
+    assert(words[0].text == "country.");
+    assert(words[0].end_ms == 120);
+}
+
+void test_word_merge_ignores_special_tokens()
+{
+    std::vector<kikoe::Word> words;
+    kikoe::append_token_to_words(words, "<|0.00|>", 0, 10);
+    kikoe::append_token_to_words(words, "hi", 10, 50);
+    kikoe::finalize_words(words);
+
+    assert(words.size() == 1);
+    assert(words[0].text == "hi");
+}
+
 } // namespace
 
 int main()
@@ -178,6 +219,9 @@ int main()
     test_wav_missing_file();
     test_engine_rejects_missing_model();
     test_engine_rejects_empty_model_path();
+    test_word_merge_combines_bpe_pieces();
+    test_word_merge_keeps_punctuation_and_drops_spaces();
+    test_word_merge_ignores_special_tokens();
 
     int version = kk_abi_version();
     assert(version >= 1);

@@ -166,8 +166,10 @@ ErrorCode download_model(const ModelEntry& entry,
     const std::string out_arg = shell_arg(part_path, &ok);
     const std::string url_arg = shell_arg(entry.url, &ok);
     if (!ok) return ErrorCode::InvalidArgument;
+    // curl draws its progress bar on stderr; merge it into the pipe so the
+    // progress callback actually receives data.
     std::string cmd = curl_binary() +
-        " -fL --retry 3 -C - --progress-bar -o " + out_arg + " " + url_arg;
+        " -fL --retry 3 -C - --progress-bar -o " + out_arg + " " + url_arg + " 2>&1";
 
     FILE* pipe = KIKOE_POPEN(cmd.c_str(), "r");
     if (pipe == nullptr) return ErrorCode::DecoderNotFound; // reuse: external tool missing
@@ -181,7 +183,18 @@ ErrorCode download_model(const ModelEntry& entry,
                 const size_t pct = line.find('%');
                 double frac = 0.0;
                 if (pct != std::string::npos && pct > 0) {
-                    try { frac = std::stod(line.substr(0, pct)) / 100.0; } catch (...) { frac = 0.0; }
+                    // The bar looks like "#####  42.0%": take the trailing
+                    // numeric token before the percent sign, not the whole line.
+                    size_t begin = pct;
+                    while (begin > 0) {
+                        const char c = line[begin - 1];
+                        if ((c >= '0' && c <= '9') || c == '.') --begin;
+                        else break;
+                    }
+                    if (begin < pct) {
+                        try { frac = std::stod(line.substr(begin, pct - begin)) / 100.0; }
+                        catch (...) { frac = 0.0; }
+                    }
                 }
                 if (frac > 0.0 && frac <= 1.0) {
                     on_progress(static_cast<unsigned long long>(frac * static_cast<double>(entry.size)),
@@ -196,7 +209,11 @@ ErrorCode download_model(const ModelEntry& entry,
     const int rc = KIKOE_PCLOSE(pipe);
 
     if (rc != 0) {
-        return ErrorCode::EngineFailed; // download failed; .part kept for resume
+        // A stale or incompatible .part makes every retry fail the same way
+        // (curl refuses to resume against a server that ignores ranges), so
+        // drop it instead of leaving the download permanently stuck.
+        if (existing > 0) fs::remove(part_path, ec);
+        return ErrorCode::EngineFailed;
     }
 
     if (!fs::exists(part_path)) return ErrorCode::Io;

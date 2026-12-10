@@ -49,6 +49,8 @@ class HistoryStore {
 
   static final instance = HistoryStore._();
 
+  static int _sequence = 0;
+
   static const maxEntries = 50;
 
   Future<Directory> _dir() async {
@@ -88,12 +90,10 @@ class HistoryStore {
   Future<HistoryEntry?> add({required String fileName, required List<RenderSegment> segments}) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
-      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      var id = '';
-      for (var i = 0; i < 10; i++) {
-        // Cheap unique id, no uuid dependency needed.
-        id += chars[(now + i * 2654435761) % chars.length];
-      }
+      // Microseconds plus a process counter: two entries created in the same
+      // millisecond can never overwrite each other.
+      final stamp = DateTime.now().microsecondsSinceEpoch + _sequence++;
+      final id = stamp.toRadixString(36);
       final dir = await _dir();
       final entry = HistoryEntry(id: id, fileName: fileName, createdAt: now, segments: segments);
       final map = {

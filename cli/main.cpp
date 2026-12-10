@@ -100,7 +100,7 @@ void print_usage(const char* argv0)
         "  --outdir DIR       Write <name>.<fmt> files into DIR\n"
         "  -h, --help         Show this help\n\n"
         "Model cache: %s\n",
-        "4.0.0", argv0, argv0, argv0, kikoe::model_cache_dir().c_str());
+        "4.1.0", argv0, argv0, argv0, kikoe::model_cache_dir().c_str());
 }
 
 void print_error(kikoe::ErrorCode code)
@@ -149,7 +149,14 @@ bool apply_config_value(Cli& cli, std::string& formats_csv,
     else if (key == "prompt") cli.prompt = value;
     else if (key == "prompt_file") cli.prompt_file = value;
     else if (key == "format" || key == "formats") formats_csv = value;
-    else if (key == "threads") cli.threads = std::stoi(value);
+    else if (key == "threads") {
+        try {
+            cli.threads = std::stoi(value);
+        } catch (...) {
+            return false; // a malformed value must not crash the CLI
+        }
+        if (cli.threads < 0) return false;
+    }
     else if (key == "vad") cli.vad = value == "1" || value == "true";
     else if (key == "word_timestamps") cli.word_timestamps = value == "1" || value == "true";
     else if (key == "diarize") cli.diarize = value == "1" || value == "true";
@@ -182,7 +189,8 @@ bool load_config(const std::string& path, Cli& cli, std::string& formats_csv)
             value = value.substr(1, value.size() - 2);
         }
         if (!apply_config_value(cli, formats_csv, key, value)) {
-            std::fprintf(stderr, "kikoe: unknown config key: %s\n", key.c_str());
+            std::fprintf(stderr, "kikoe: invalid config entry: %s = %s\n",
+                         key.c_str(), value.c_str());
             return false;
         }
     }
@@ -349,8 +357,9 @@ void progress_cb(int percent, void* user)
 void download_progress_cb(unsigned long long done, unsigned long long total, void* /*user*/)
 {
     if (total == 0) return;
-    std::fprintf(stderr, "\rdownloading... %llu/%llu MB",
-                 done / (1024 * 1024), total / (1024 * 1024));
+    std::fprintf(stderr, "\rdownloading... %.1f/%.1f MB",
+                 static_cast<double>(done) / (1024.0 * 1024.0),
+                 static_cast<double>(total) / (1024.0 * 1024.0));
     std::fflush(stderr);
 }
 
@@ -500,7 +509,7 @@ int main(int argc, char** argv)
     }
 
     if (cli.show_version) {
-        std::fprintf(stdout, "kikoe %s\n", "4.0.0");
+        std::fprintf(stdout, "kikoe %s\n", "4.1.0");
         return 0;
     }
 

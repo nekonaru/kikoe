@@ -1,5 +1,6 @@
 #include "engine.h"
 
+#include "word_merge.h"
 #include "whisper.h"
 
 #ifdef __ANDROID__
@@ -72,14 +73,12 @@ void enrich_segments(whisper_context* ctx, SegmentList& segments,
             const int64_t t0 = whisper_full_get_token_t0(ctx, index, t);
             const int64_t t1 = whisper_full_get_token_t1(ctx, index, t);
             if (t1 <= t0) continue;
-            Word word;
-            word.start_ms = t0 * 10;
-            word.end_ms = t1 * 10;
-            word.text = text;
-            segments[i].words.push_back(std::move(word));
+            // Tokens are BPE pieces; merge them back into whole words.
+            append_token_to_words(segments[i].words, text, t0 * 10, t1 * 10);
             sum += whisper_full_get_token_p(ctx, index, t);
             ++count;
         }
+        finalize_words(segments[i].words);
         segments[i].confidence = count > 0 ? static_cast<float>(sum / count) : 0.0f;
     }
 }
