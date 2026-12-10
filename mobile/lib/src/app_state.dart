@@ -591,9 +591,27 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// Cancels through the shared engine pointer. The worker isolate is blocked
+  /// inside whisper_full while a job runs, so it cannot process a cancel
+  /// message until the job is already over. The native flag is atomic and
+  /// checked by whisper.cpp's abort callback. Overridden in tests.
+  @protected
+  void cancelNativeEngine(int address) {
+    KikoeFFI.load().cancel(Pointer<Void>.fromAddress(address));
+  }
+
   void cancelCurrent() {
     if (stage == JobStage.transcribing) {
-      transcriber.cancel();
+      final address = _enginePtr;
+      if (address != null) {
+        try {
+          cancelNativeEngine(address);
+        } catch (_) {
+          transcriber.cancel();
+        }
+      } else {
+        transcriber.cancel();
+      }
     }
     NotificationService.instance.cancel();
   }

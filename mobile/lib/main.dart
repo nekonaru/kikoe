@@ -142,7 +142,19 @@ class _KikoeHomeState extends State<KikoeHome> {
   void initState() {
     super.initState();
     state.addListener(_onStateChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowStorageNotice());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _requestStorageNotice());
+  }
+
+  bool _noticeRequested = false;
+
+  /// The storage state arrives asynchronously after startup. Checking only on
+  /// the first frame would miss it, so this also runs on every state change
+  /// until the notice has been handled once.
+  void _requestStorageNotice() {
+    if (_noticeRequested || state.storageNoticeShown) return;
+    if (state.legacyStorageState < 0) return;
+    _noticeRequested = true;
+    _maybeShowStorageNotice();
   }
 
   @override
@@ -162,6 +174,9 @@ class _KikoeHomeState extends State<KikoeHome> {
       SemanticsService.announce(tr('Transcription finished'), TextDirection.ltr);
     }
     _lastStage = stage;
+    if (!_noticeRequested && !state.storageNoticeShown && state.legacyStorageState >= 0) {
+      _requestStorageNotice();
+    }
     final loc = state.savedLocation.isEmpty ? null : state.savedLocation;
     if (loc != null && loc != _notifiedLocation && mounted) {
       _notifiedLocation = loc;

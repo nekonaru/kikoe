@@ -5,6 +5,26 @@ All notable changes to Kikoe are documented here. The format follows
 
 ## Unreleased
 
+## v4.1.0
+
+A bug hunt release. Every fix below was traced in code and covered where it could be tested.
+
+### Bug fixes
+
+- **Cancel now actually stops a running transcription.** The worker isolate is blocked inside `whisper_full`, so a cancel message queued behind it was only processed after the job had already finished. Both apps now set the native abort flag directly through the shared engine pointer, with the worker message kept as a fallback.
+- **Word timestamps are whole words again.** Whisper emits BPE token pieces such as ` Amer` and `icans`; the SRT, VTT and in-app word list exported them as separate entries. Pieces are now merged back into words and trimmed, and punctuation stays attached.
+- **A malformed `kikoe.toml` no longer crashes the CLI.** `threads = abc` used to throw an uncaught `std::stoi` exception; it now reports the invalid entry and exits cleanly.
+- **Model download progress is visible on desktop and CLI.** curl draws its progress bar on stderr, which the pipe never captured, and the parser could not read the bar format anyway. Both are fixed, and a failed resume no longer leaves a `.part` file that makes every retry fail forever.
+- **History entries can no longer overwrite each other.** Ids were derived from milliseconds, so two entries in the same millisecond collided and the second file replaced the first. Ids now use microseconds plus a counter.
+- **Android decoder no longer leaks a file descriptor or codec** when decoding fails partway, and the saved location now reports the real file name MediaStore chose for duplicates.
+- **The storage notice now actually appears on first launch.** It was checked once on the first frame, before the platform reported the storage state, so on Android 9 and below the permission prompt never showed. It now retries on state changes until it has been handled once.
+
+### Improvements
+
+- **Three new core tests** cover word merging: BPE pieces, punctuation, and special tokens.
+- **Cancel behavior is unit tested** in both apps through an overridable native-cancel hook.
+- **Download progress shows decimals** so models under 1 MB are not displayed as 0/0 MB.
+
 ## v4.0.0
 
 A full visual and interaction redesign. This is the final design program from the v3 plan, delivered as one release.

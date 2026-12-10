@@ -5,6 +5,26 @@ Semua perubahan penting Kikoe didokumentasikan di sini. Formatnya mengikuti
 
 ## Belum dirilis
 
+## v4.1.0
+
+Rilis hasil perburuan bug. Setiap perbaikan di bawah ditelusuri di kode dan diuji sejauh bisa diuji.
+
+### Perbaikan bug
+
+- **Tombol batal kini benar-benar menghentikan transkripsi yang berjalan.** Worker isolate terblokir di dalam `whisper_full`, sehingga pesan batal yang mengantre baru diproses setelah job selesai. Kedua aplikasi kini menyalakan flag abort native langsung lewat pointer engine bersama, dengan pesan worker tetap sebagai cadangan.
+- **Timestamp kata kembali utuh per kata.** Whisper mengeluarkan potongan token BPE seperti ` Amer` dan `icans`; ekspor SRT, VTT, dan daftar kata di aplikasi menampilkannya sebagai entri terpisah. Potongan kini digabung kembali menjadi kata dan dipangkas, dengan tanda baca tetap menempel.
+- **`kikoe.toml` yang rusak tidak lagi membuat CLI crash.** `threads = abc` dulu melempar exception `std::stoi` yang tidak tertangkap; kini CLI melaporkan entri tidak valid dan keluar dengan bersih.
+- **Progres unduhan model terlihat di desktop dan CLI.** curl menggambar bar progresnya di stderr yang tidak pernah ditangkap pipe, dan parser-nya juga tidak bisa membaca format bar tersebut. Keduanya diperbaiki, dan resume yang gagal tidak lagi meninggalkan file `.part` yang membuat semua percobaan berikutnya gagal selamanya.
+- **Entri riwayat tidak bisa lagi saling menimpa.** Id diturunkan dari milidetik, sehingga dua entri pada milidetik yang sama bentrok dan file kedua menggantikan yang pertama. Id kini memakai mikrodetik plus penghitung.
+- **Decoder Android tidak lagi membocorkan file descriptor atau codec** saat decode gagal di tengah jalan, dan lokasi simpan kini melaporkan nama file sebenarnya yang dipilih MediaStore untuk duplikat.
+- **Notifikasi izin penyimpanan kini benar-benar muncul saat peluncuran pertama.** Pemeriksaannya hanya sekali pada frame pertama, sebelum platform melaporkan status penyimpanan, sehingga di Android 9 ke bawah prompt izin tidak pernah tampil. Kini dicoba ulang pada setiap perubahan state sampai tertangani sekali.
+
+### Peningkatan
+
+- **Tiga tes core baru** mencakup penggabungan kata: potongan BPE, tanda baca, dan token khusus.
+- **Perilaku batal diuji unit** di kedua aplikasi melalui hook pembatalan native yang bisa ditimpa.
+- **Progres unduhan menampilkan desimal** sehingga model di bawah 1 MB tidak tampil 0/0 MB.
+
 ## v4.0.0
 
 Desain dan interaksi menyeluruh. Ini gelombang terakhir dari program desain v3 yang dikirim dalam satu rilis.

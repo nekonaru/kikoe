@@ -118,7 +118,16 @@ class MainActivity : FlutterActivity() {
                 put(android.provider.MediaStore.Downloads.IS_PENDING, 0)
             }
             contentResolver.update(uri, done, null, null)
-            return "Downloads/kikoe/$name"
+            // MediaStore renames duplicates ("file (1).txt"); report the real name.
+            var savedName = name
+            contentResolver.query(
+                uri,
+                arrayOf(android.provider.MediaStore.Downloads.DISPLAY_NAME),
+                null, null, null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) savedName = cursor.getString(0)
+            }
+            return "Downloads/kikoe/$savedName"
         }
 
         @Suppress("DEPRECATION")
@@ -160,6 +169,10 @@ class MainActivity : FlutterActivity() {
         // When the media is a content:// or file:// URI, MediaExtractor needs
         // a seekable FileDescriptor that stays open for the whole decode.
         var pfd: android.os.ParcelFileDescriptor? = null
+        var decoder: MediaCodec? = null
+        val pcmBytes = ByteArrayOutputStream(1 shl 20)
+        val sampleRate: Int
+        val channels: Int
         try {
             if (path.startsWith("content://") || path.startsWith("file://")) {
                 val uri = android.net.Uri.parse(path)
@@ -169,81 +182,78 @@ class MainActivity : FlutterActivity() {
             } else {
                 extractor.setDataSource(path)
             }
-        } catch (e: Exception) {
-            pfd?.close()
-            extractor.release()
-            throw e
-        }
 
-        var audioTrack = -1
-        var format: MediaFormat? = null
-        for (i in 0 until extractor.trackCount) {
-            val f = extractor.getTrackFormat(i)
-            val mime = f.getString(MediaFormat.KEY_MIME) ?: ""
-            if (mime.startsWith("audio/")) {
-                audioTrack = i
-                format = f
-                break
+            var audioTrack = -1
+            var format: MediaFormat? = null
+            for (i in 0 until extractor.trackCount) {
+                val f = extractor.getTrackFormat(i)
+                val mime = f.getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    audioTrack = i
+                    format = f
+                    break
+                }
             }
-        }
-        if (audioTrack < 0 || format == null) {
-            extractor.release()
-            pfd?.close()
-            throw IllegalArgumentException("no audio track found")
-        }
-        extractor.selectTrack(audioTrack)
+            if (audioTrack < 0 || format == null) {
+                throw IllegalArgumentException("no audio track found")
+            }
+            extractor.selectTrack(audioTrack)
 
-        val mime = format.getString(MediaFormat.KEY_MIME)!!
-        val sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-        val channels = maxOf(1, format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
+            val mime = format.getString(MediaFormat.KEY_MIME)!!
+            sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            channels = maxOf(1, format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
 
-        val decoder = MediaCodec.createDecoderByType(mime)
-        decoder.configure(format, null, null, 0)
-        decoder.start()
+            decoder = MediaCodec.createDecoderByType(mime)
+            decoder.configure(format, null, null, 0)
+            decoder.start()
 
-        val pcmBytes = ByteArrayOutputStream(1 shl 20)
-        val info = MediaCodec.BufferInfo()
-        var sawInputEOS = false
-        var sawOutputEOS = false
+            val info = MediaCodec.BufferInfo()
+            var sawInputEOS = false
+            var sawOutputEOS = false
 
-        while (!sawOutputEOS) {
-            if (!sawInputEOS) {
-                val inIndex = decoder.dequeueInputBuffer(10_000)
-                if (inIndex >= 0) {
-                    val input = decoder.getInputBuffer(inIndex)!!
-                    val bytesRead = extractor.readSampleData(input, 0)
-                    if (bytesRead < 0) {
-                        decoder.queueInputBuffer(
-                            inIndex, 0, 0, 0,
-                            MediaCodec.BUFFER_FLAG_END_OF_STREAM
-                        )
-                        sawInputEOS = true
-                    } else {
-                        decoder.queueInputBuffer(inIndex, 0, bytesRead, extractor.sampleTime, 0)
-                        extractor.advance()
+            while (!sawOutputEOS) {
+                if (!sawInputEOS) {
+                    val inIndex = decoder.dequeueInputBuffer(10_000)
+                    if (inIndex >= 0) {
+                        val input = decoder.getInputBuffer(inIndex)!!
+                        val bytesRead = extractor.readSampleData(input, 0)
+                        if (bytesRead < 0) {
+                            decoder.queueInputBuffer(
+                                inIndex, 0, 0, 0,
+                                MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                            )
+                            sawInputEOS = true
+                        } else {
+                            decoder.queueInputBuffer(inIndex, 0, bytesRead, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
+                    }
+                }
+
+                val outIndex = decoder.dequeueOutputBuffer(info, 10_000)
+                if (outIndex >= 0) {
+                    val output = decoder.getOutputBuffer(outIndex)!!
+                    output.position(info.offset)
+                    output.limit(info.offset + info.size)
+                    val chunk = ByteArray(info.size)
+                    output.get(chunk)
+                    pcmBytes.write(chunk)
+                    decoder.releaseOutputBuffer(outIndex, false)
+                    if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
+                        sawOutputEOS = true
                     }
                 }
             }
-
-            val outIndex = decoder.dequeueOutputBuffer(info, 10_000)
-            if (outIndex >= 0) {
-                val output = decoder.getOutputBuffer(outIndex)!!
-                output.position(info.offset)
-                output.limit(info.offset + info.size)
-                val chunk = ByteArray(info.size)
-                output.get(chunk)
-                pcmBytes.write(chunk)
-                decoder.releaseOutputBuffer(outIndex, false)
-                if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) {
-                    sawOutputEOS = true
-                }
+        } finally {
+            // Runs on every path, including codec or decode errors.
+            try {
+                decoder?.stop()
+            } catch (_: Exception) {
             }
+            decoder?.release()
+            extractor.release()
+            pfd?.close()
         }
-
-        decoder.stop()
-        decoder.release()
-        extractor.release()
-        pfd?.close()
 
         val raw = pcmBytes.toByteArray()
         val shorts = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()

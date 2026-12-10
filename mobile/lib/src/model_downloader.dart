@@ -66,7 +66,7 @@ class ModelDownloader {
     if (existing > 0) {
       request.headers['range'] = 'bytes=$existing-';
     }
-    request.headers['user-agent'] = 'kikoe/0.1';
+    request.headers['user-agent'] = 'kikoe';
 
     final client = http.Client();
     http.StreamedResponse response;
@@ -85,14 +85,17 @@ class ModelDownloader {
       throw ModelDownloadException('HTTP ${response.statusCode} for ${model.url()}');
     }
 
-    final sink = await part.open(mode: existing > 0 && resuming ? FileMode.writeOnlyAppend : FileMode.writeOnly);
-    var received = existing;
+    // Append only when the server honored the range request; a 200 response
+    // restarts the file from zero and must truncate.
+    final sink = await part.open(mode: resuming ? FileMode.writeOnlyAppend : FileMode.writeOnly);
+    var received = resuming ? existing : 0;
     final total = model.sizeBytes;
     try {
       await for (final chunk in response.stream) {
         await sink.writeFrom(chunk);
         received += chunk.length;
-        onProgress?.call(total == 0 ? 0 : (received * 100) ~/ total);
+        // A server may send more than the registry size; never exceed 100.
+        onProgress?.call(total == 0 ? 0 : ((received * 100) ~/ total).clamp(0, 100));
       }
     } finally {
       await sink.close();

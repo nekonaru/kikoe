@@ -28,9 +28,23 @@ final class KkOptions extends Struct {
   @Int32()
   external int translate;
   external Pointer<Utf8> initialPrompt;
+  @Int32()
+  external int quality;
+  @Int32()
+  external int wordTimestamps;
+  @Int32()
+  external int diarize;
 }
 
 final class KkSegment extends Struct {
+  @Int64()
+  external int startMs;
+  @Int64()
+  external int endMs;
+  external Pointer<Utf8> text;
+}
+
+final class KkWord extends Struct {
   @Int64()
   external int startMs;
   @Int64()
@@ -106,6 +120,9 @@ print('progress before transcribe: ${lastProgress(engine)}');
   options.ref.language = languagePtr;
   options.ref.translate = 0;
   options.ref.initialPrompt = nullptr;
+  options.ref.quality = 0;
+  options.ref.wordTimestamps = 1; // exercise the word accessors below
+  options.ref.diarize = 0;
 
   final rc = transcribe(engine, mediaPtr, options, nullptr, nullptr, nullptr);
   print('transcribe rc: $rc');
@@ -127,6 +144,16 @@ print('progress before transcribe: ${lastProgress(engine)}');
       Int32 Function(Pointer<Void>, Int32, Pointer<KkSegment>),
       int Function(Pointer<Void>, int, Pointer<KkSegment>)>('kk_last_segment_get');
 
+  final lastSegmentConfidence = lib.lookupFunction<Int32 Function(Pointer<Void>, Int32),
+      int Function(Pointer<Void>, int)>('kk_last_segment_confidence');
+  final lastSegmentSpeaker = lib.lookupFunction<Int32 Function(Pointer<Void>, Int32),
+      int Function(Pointer<Void>, int)>('kk_last_segment_speaker');
+  final lastWordCount = lib.lookupFunction<Int32 Function(Pointer<Void>, Int32),
+      int Function(Pointer<Void>, int)>('kk_last_word_count');
+  final lastWordGet = lib.lookupFunction<
+      Int32 Function(Pointer<Void>, Int32, Int32, Pointer<KkWord>),
+      int Function(Pointer<Void>, int, int, Pointer<KkWord>)>('kk_last_word_get');
+
   final count = lastSegmentCount(engine);
   print('segments: $count');
   if (count < 1) {
@@ -134,11 +161,29 @@ print('progress before transcribe: ${lastProgress(engine)}');
     exitCode = 1;
     return;
   }
+  var wordTotal = 0;
   for (var i = 0; i < count; i++) {
     final seg = calloc<KkSegment>();
     lastSegmentGet(engine, i, seg);
-    print('segment $i [${seg.ref.startMs}-${seg.ref.endMs}]: ${seg.ref.text.toDartString()}');
+    print('segment $i [${seg.ref.startMs}-${seg.ref.endMs}] '
+        'confidence ${lastSegmentConfidence(engine, i)} speaker ${lastSegmentSpeaker(engine, i)}: '
+        '${seg.ref.text.toDartString()}');
     calloc.free(seg);
+    final words = lastWordCount(engine, i);
+    wordTotal += words;
+    for (var w = 0; w < words; w++) {
+      final word = calloc<KkWord>();
+      if (lastWordGet(engine, i, w, word) == 0) {
+        print('  word $w [${word.ref.startMs}-${word.ref.endMs}]: ${word.ref.text.toDartString()}');
+      }
+      calloc.free(word);
+    }
+  }
+  print('words: $wordTotal');
+  if (wordTotal < 1) {
+    stderr.writeln('no words harvested despite word timestamps');
+    exitCode = 1;
+    return;
   }
 
   // kk_format_last: query then render as SRT
