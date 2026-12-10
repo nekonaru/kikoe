@@ -85,8 +85,10 @@ class ModelDownloader {
       throw ModelDownloadException('HTTP ${response.statusCode} for ${model.url()}');
     }
 
-    final sink = await part.open(mode: existing > 0 && resuming ? FileMode.writeOnlyAppend : FileMode.writeOnly);
-    var received = existing;
+    // Append only when the server honored the range request; a 200 response
+    // restarts the file from zero and must truncate.
+    final sink = await part.open(mode: resuming ? FileMode.writeOnlyAppend : FileMode.writeOnly);
+    var received = resuming ? existing : 0;
     final total = model.sizeBytes;
     try {
       await for (final chunk in response.stream) {
