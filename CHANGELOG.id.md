@@ -20,8 +20,9 @@ Rilis penyempurnaan yang menutup tiga celah tersisa setelah perburuan bug.
 
 ### Peningkatan
 
+- **Terjemahan berbasis placeholder.** String yang menyematkan nilai (path tersimpan, progres unduhan, file berikutnya, pemberitahuan update, format simpan) kini diterjemahkan lewat placeholder `{name}` alih-alih tetap Inggris, dan satu entri terjemahan duplikat yang mati dihapus.
 - **File riwayat tetap kecil:** metadata opsional hanya ditulis bila ada.
-- **Tes baru:** dua tes WAV core (extensible mono dan stereo) dan empat tes codec riwayat per aplikasi, mencakup round-trip, file lama, penghilangan, dan data rusak. Rangkaian Android kini 39 tes, desktop 30.
+- **Tes baru:** dua tes WAV core (extensible mono dan stereo), empat tes codec riwayat per aplikasi, dan satu tes terjemahan placeholder per aplikasi. Rangkaian Android kini 40 tes, desktop 31.
 
 ## v4.1.0
 

@@ -178,7 +178,7 @@ class _HistoryTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700, color: kText)),
                     SizedBox(height: 2),
-                    Text(tr('${_date(entry.createdAt)} · ${entry.wordCount} words'),
+                    Text(trArgs('{date} · {count} words', {'date': _date(entry.createdAt), 'count': '${entry.wordCount}'}),
                         style: const TextStyle(fontSize: 11, color: kDim)),
                   ],
                 ),

@@ -20,8 +20,9 @@ A completeness release that closes three gaps left after the bug hunt.
 
 ### Improvements
 
+- **Placeholder-aware translations.** Strings that embed values (saved path, download progress, next file, update notice, saved format) are now translated through `{name}` placeholders instead of staying English, and a dead duplicate translation entry was removed.
 - **History files stay small:** optional metadata is only written when present.
-- **New tests:** two core WAV tests (mono and stereo extensible) and four history codec tests per app, covering round-trip, old files, omission and corrupt data. Android suite is now 39 tests, desktop 30.
+- **New tests:** two core WAV tests (mono and stereo extensible), four history codec tests per app and one placeholder translation test per app. Android suite is now 40 tests, desktop 31.
 
 ## v4.1.0
 

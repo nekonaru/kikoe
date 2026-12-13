@@ -270,7 +270,7 @@ class _UpdateResultBanner extends StatelessWidget {
               const Icon(Icons.system_update_alt, color: kBrand, size: 20),
               SizedBox(width: 10),
               Expanded(
-                child: Text(tr('v${result.latestVersion} is available.'),
+                child: Text(trArgs('v{version} is available.', {'version': '${result.latestVersion}'}),
                     style: const TextStyle(fontSize: 13, color: kText)),
               ),
               TextButton(onPressed: onOpenRelease, child: Text(tr('Open release'))),

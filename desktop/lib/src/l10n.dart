@@ -91,6 +91,18 @@ class L10n extends ChangeNotifier {
 }
 
 const Map<String, String> faqId = {
+    'Could not save: {error}': 'Gagal menyimpan: {error}',
+    'Download {model}': 'Unduh {model}',
+    'Download {model} ({size} MB)': 'Unduh {model} ({size} MB)',
+    'Downloading {model}.': 'Mengunduh {model}.',
+    'Downloading {model}… {percent}%': 'Mengunduh {model}… {percent}%',
+    'Next: {file}': 'Berikutnya: {file}',
+    'Save {format}': 'Simpan {format}',
+    'Saved to {path}': 'Tersimpan ke {path}',
+    'v{version} is available.': 'v{version} tersedia.',
+    '{date} · {count} words': '{date} · {count} kata',
+    '{note} · cached, works offline': '{note} · tersimpan, berjalan offline',
+    '… {count} more lines': '… {count} baris lagi',
     'History': 'Riwayat',
     'Licenses': 'Lisensi',
     'More': 'Lainnya',
@@ -204,7 +216,16 @@ const Map<String, String> faqId = {
     'Drop audio or video files here': 'Lepaskan berkas audio atau video di sini',
     'Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ': 'Kikoe menyimpan transkripmu ke Downloads/kikoe agar mudah ditemukan. ',
     'Not downloaded yet. Kikoe needs the model file on this device once; after that, everything runs offline.': 'Belum diunduh. Kikoe perlu berkas model di perangkat ini sekali; setelah itu, semuanya berjalan offline.',
-    'Or share a file to Kikoe from any app.\\nFree, unlimited, 100% offline.': 'Atau bagikan berkas ke Kikoe dari aplikasi lain.\\nGratis, tanpa batas, 100% offline.',
 };
 
 String tr(String source) => L10n.instance.t(source);
+
+/// Translate a template that contains `{name}` placeholders, then fill them
+/// in. English is the source: an untranslated template keeps its English form.
+String trArgs(String template, Map<String, String> args) {
+  var out = tr(template);
+  args.forEach((key, value) {
+    out = out.replaceAll('{$key}', value);
+  });
+  return out;
+}

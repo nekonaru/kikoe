@@ -183,7 +183,7 @@ class _KikoeHomeState extends State<KikoeHome> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(tr('Saved to $loc')),
+          content: Text(trArgs('Saved to {path}', {'path': loc})),
           duration: const Duration(seconds: 5),
         ),
       );
@@ -194,7 +194,7 @@ class _KikoeHomeState extends State<KikoeHome> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          content: Text(tr('Could not save: $err')),
+          content: Text(trArgs('Could not save: {error}', {'error': err})),
           backgroundColor: const Color(0xFF3A241E),
         ),
       );
@@ -338,7 +338,7 @@ class _KikoeHomeState extends State<KikoeHome> {
                         }
                       },
                       icon: const Icon(Icons.skip_next),
-                      label: Text(tr('Next: ${p.basename(state.queue[state.queueIndex + 1])}')),
+                      label: Text(trArgs('Next: {file}', {'file': p.basename(state.queue[state.queueIndex + 1])})),
                     ),
                   ),
                 ],
@@ -828,7 +828,7 @@ class _ModelSection extends StatelessWidget {
           ),
           SizedBox(height: 10),
           if (percent != null) ...[
-            Text(tr('Downloading ${model.name}… $percent%'),
+            Text(trArgs('Downloading {model}… {percent}%', {'model': model.name, 'percent': '$percent'}),
                 style: const TextStyle(fontSize: 12, color: kText)),
             SizedBox(height: 8),
             LinearProgressIndicator(
@@ -842,14 +842,14 @@ class _ModelSection extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: () => state.downloadModel(model.name),
               icon: const Icon(Icons.download),
-              label: Text(tr('Download ${model.name}')),
+              label: Text(trArgs('Download {model}', {'model': model.name})),
             ),
             if (state.downloadError != null) ...[
               SizedBox(height: 8),
               Text(state.downloadError!, style: const TextStyle(fontSize: 12, color: kBrand)),
             ],
           ] else
-            Text(tr('${model.note} · cached, works offline'),
+            Text(trArgs('{note} · cached, works offline', {'note': model.note}),
                 style: const TextStyle(fontSize: 12, color: kDim)),
         ],
       ),

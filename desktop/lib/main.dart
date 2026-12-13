@@ -479,7 +479,7 @@ class _ControlPanel extends StatelessWidget {
             items: [
               DropdownMenuItem(value: 0, child: Text(tr('auto'))),
               for (var i = 1; i <= 16; i++)
-                DropdownMenuItem(value: i, child: Text(tr('$i'))),
+                DropdownMenuItem(value: i, child: Text('$i')),
             ],
             onChanged: (v) {
               if (v != null) s.setThreads(v);
@@ -711,7 +711,7 @@ class _DownloadBlock extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr('Downloading ${model.name}.'),
+          Text(trArgs('Downloading {model}.', {'model': model.name}),
               style: const TextStyle(fontSize: 12, color: kText)),
           const SizedBox(height: 6),
           const LinearProgressIndicator(color: kBrand),
@@ -729,7 +729,7 @@ class _DownloadBlock extends StatelessWidget {
         FilledButton.tonalIcon(
           onPressed: state.downloadSelectedModel,
           icon: const Icon(Icons.download),
-          label: Text(tr('Download ${model.name} (${model.sizeMb.toStringAsFixed(0)} MB)')),
+          label: Text(trArgs('Download {model} ({size} MB)', {'model': model.name, 'size': model.sizeMb.toStringAsFixed(0)})),
         ),
       ],
     );
@@ -964,7 +964,7 @@ class _ItemTile extends StatelessWidget {
                       ),
                     ),
                   if (item.segments.length > 50)
-                    Text(tr('… ${item.segments.length - 50} more lines'),
+                    Text(trArgs('… {count} more lines', {'count': '${item.segments.length - 50}'}),
                         style: const TextStyle(fontSize: 12, color: kDim)),
                 ],
               ),
@@ -987,7 +987,7 @@ class _ItemTile extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(horizontal: 10),
                                   minimumSize: const Size(0, 30),
                                 ),
-                                child: Text(tr('Save ${f.toUpperCase()}')),
+                                child: Text(trArgs('Save {format}', {'format': f.toUpperCase()})),
                               ),
                             ),
                         ],
