@@ -5,6 +5,24 @@ Semua perubahan penting Kikoe didokumentasikan di sini. Formatnya mengikuti
 
 ## Belum dirilis
 
+## v4.2.0
+
+Rilis penyempurnaan yang menutup tiga celah tersisa setelah perburuan bug.
+
+### Fitur baru
+
+- **Tinjau dari riwayat.** Entri tersimpan kini menyimpan confidence, pembicara, dan timing kata, dan viewer riwayat punya aksi Tinjau yang membuka layar review lengkap. Entri lama tetap termuat dan hanya tidak memiliki data tambahan itu.
+
+### Perbaikan bug
+
+- **File WAV WAVE_FORMAT_EXTENSIBLE diterima.** Banyak recorder menulis format 0xFFFE dengan encoding sebenarnya di GUID SubFormat; file seperti ini sebelumnya ditolak. Reader kini membaca GUID tersebut, termasuk layout 24-bit dan multichannel yang umum.
+- **Menghapus item yang sedang diproses di desktop kini benar-benar menghapusnya.** Job native dibatalkan dan item hilang dari antrean saat job melapor kembali, bukan tetap tertinggal di daftar.
+
+### Peningkatan
+
+- **File riwayat tetap kecil:** metadata opsional hanya ditulis bila ada.
+- **Tes baru:** dua tes WAV core (extensible mono dan stereo) dan empat tes codec riwayat per aplikasi, mencakup round-trip, file lama, penghilangan, dan data rusak. Rangkaian Android kini 39 tes, desktop 30.
+
 ## v4.1.0
 
 Rilis hasil perburuan bug. Setiap perbaikan di bawah ditelusuri di kode dan diuji sejauh bisa diuji.

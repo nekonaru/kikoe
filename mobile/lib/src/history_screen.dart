@@ -12,6 +12,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'history_search.dart';
+import 'review_filter.dart';
+import 'review_screen.dart';
 import 'history_store.dart';
 import 'kikoe_theme.dart';
 
@@ -234,6 +236,29 @@ class _HistoryViewerState extends State<HistoryViewer> {
         backgroundColor: kSurface,
         title: Text(entry.fileName, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            tooltip: tr('Review transcript'),
+            icon: const Icon(Icons.fact_check_outlined, color: kText),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ReviewScreen(
+                  title: entry.fileName,
+                  segments: entry.segments
+                      .map((s) => ReviewSegment(
+                            s.startMs,
+                            s.endMs,
+                            s.text,
+                            confidence: s.confidence,
+                            speaker: s.speaker,
+                            words: s.words
+                                .map((w) => ReviewWord(w.startMs, w.endMs, w.text))
+                                .toList(),
+                          ))
+                      .toList(),
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Share',
             icon: const Icon(Icons.share, color: kText),

@@ -764,7 +764,16 @@ class AppState extends ChangeNotifier {
         unawaited(HistoryStore.instance.add(
           fileName: p.basename(inputPath ?? 'file'),
           segments: snapshot
-              .map((s) => RenderSegment(s.startMs, s.endMs, s.text))
+              .map((s) => RenderSegment(
+                    s.startMs,
+                    s.endMs,
+                    s.text,
+                    confidence: s.confidence,
+                    speaker: s.speaker,
+                    words: s.words
+                        .map((w) => RenderWord(w.startMs, w.endMs, w.text))
+                        .toList(),
+                  ))
               .toList(),
         ));
         if (autoSave) saveTranscription('srt', (_) {});

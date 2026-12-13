@@ -342,7 +342,10 @@ class AppState extends ChangeNotifier {
 
   void removeItem(QueueItem item) {
     if (item.status == QueueStatus.transcribing) {
-      transcriber.cancel();
+      // Cancel the native job, then drop the item when it reports back.
+      item.removeOnFinish = true;
+      cancelCurrent();
+      notifyListeners();
       return;
     }
     items.remove(item);
@@ -657,10 +660,20 @@ class AppState extends ChangeNotifier {
           unawaited(HistoryStore.instance.add(
             fileName: item.name,
             segments: snapshot
-                .map((s) => RenderSegment(s.startMs, s.endMs, s.text))
+                .map((s) => RenderSegment(
+                      s.startMs,
+                      s.endMs,
+                      s.text,
+                      confidence: s.confidence,
+                      speaker: s.speaker,
+                      words: s.words
+                          .map((w) => RenderWord(w.startMs, w.endMs, w.text))
+                          .toList(),
+                    ))
                 .toList(),
           ));
           if (autoSave) saveItem(item, saveFormat);
+          if (item.removeOnFinish) items.remove(item);
         }
         busy = false;
         _jobStarted = null;
@@ -673,6 +686,7 @@ class AppState extends ChangeNotifier {
         if (item != null) {
           item.status = event.cancelled ? QueueStatus.cancelled : QueueStatus.failed;
           item.error = event.message;
+          if (item.removeOnFinish) items.remove(item);
         }
         busy = false;
         _jobStarted = null;

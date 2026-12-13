@@ -5,11 +5,24 @@
 /// Kept byte-compatible with core/src/format/formatter.cpp.
 library;
 
-class RenderSegment {
-  const RenderSegment(this.startMs, this.endMs, this.text);
+class RenderWord {
+  const RenderWord(this.startMs, this.endMs, this.text);
   final int startMs;
   final int endMs;
   final String text;
+}
+
+class RenderSegment {
+  const RenderSegment(this.startMs, this.endMs, this.text,
+      {this.confidence = 0, this.speaker = 0, this.words = const []});
+  final int startMs;
+  final int endMs;
+  final String text;
+
+  /// Engine metadata kept for review and history. Renderers ignore it.
+  final int confidence; // permille
+  final int speaker;
+  final List<RenderWord> words;
 }
 
 String _timestamp(int ms, {required String msSep}) {

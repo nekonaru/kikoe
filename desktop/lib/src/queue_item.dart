@@ -24,6 +24,9 @@ class QueueItem {
 
   QueueStatus status = QueueStatus.pending;
   int progress = 0; // 0-100 while transcribing
+  /// Set when the user asks to remove an item that is still running: the item
+  /// is deleted once the cancelled job reports back.
+  bool removeOnFinish = false;
   String? error;
   String? outputPath; // set after the user saves (or auto-save succeeds)
   final List<Segment> segments = [];

@@ -44,6 +44,65 @@ class HistoryEntry {
   String csv() => renderCsv(segments);
 }
 
+/// Serializes an entry. Optional engine metadata is only written when set so
+/// old and new files stay small and old files still decode.
+Map<String, dynamic> historyEntryToMap(HistoryEntry entry) => {
+      'id': entry.id,
+      'file': entry.fileName,
+      'created_at': entry.createdAt,
+      'segments': entry.segments
+          .map((s) => {
+                'start_ms': s.startMs,
+                'end_ms': s.endMs,
+                'text': s.text,
+                if (s.confidence > 0) 'confidence': s.confidence,
+                if (s.speaker > 0) 'speaker': s.speaker,
+                if (s.words.isNotEmpty)
+                  'words': s.words
+                      .map((w) => {
+                            'start_ms': w.startMs,
+                            'end_ms': w.endMs,
+                            'text': w.text,
+                          })
+                      .toList(),
+              })
+          .toList(),
+    };
+
+/// Parses one stored entry. Returns null when required fields are missing.
+/// Entries written before confidence, speaker and words existed decode with
+/// their defaults.
+HistoryEntry? historyEntryFromMap(Map<String, dynamic> map) {
+  try {
+    final segments = (map['segments'] as List<dynamic>).map((raw) {
+      final s = raw as Map<String, dynamic>;
+      final words = (s['words'] as List<dynamic>? ?? [])
+          .map((w) => RenderWord(
+                (w as Map<String, dynamic>)['start_ms'] as int,
+                w['end_ms'] as int,
+                w['text'] as String,
+              ))
+          .toList();
+      return RenderSegment(
+        s['start_ms'] as int,
+        s['end_ms'] as int,
+        s['text'] as String,
+        confidence: s['confidence'] as int? ?? 0,
+        speaker: s['speaker'] as int? ?? 0,
+        words: words,
+      );
+    }).toList();
+    return HistoryEntry(
+      id: map['id'] as String,
+      fileName: map['file'] as String? ?? 'unknown',
+      createdAt: map['created_at'] as int? ?? 0,
+      segments: segments,
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
 class HistoryStore {
   HistoryStore._();
 
@@ -66,19 +125,8 @@ class HistoryStore {
       if (file is! File || !file.path.endsWith('.json')) continue;
       try {
         final map = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-        final segments = (map['segments'] as List<dynamic>)
-            .map((s) => RenderSegment(
-                  (s as Map<String, dynamic>)['start_ms'] as int,
-                  s['end_ms'] as int,
-                  s['text'] as String,
-                ))
-            .toList();
-        entries.add(HistoryEntry(
-          id: map['id'] as String,
-          fileName: map['file'] as String? ?? 'unknown',
-          createdAt: map['created_at'] as int? ?? 0,
-          segments: segments,
-        ));
+        final entry = historyEntryFromMap(map);
+        if (entry != null) entries.add(entry);
       } catch (_) {
         // Corrupt entry: skip it rather than failing the whole list.
       }
@@ -96,14 +144,7 @@ class HistoryStore {
       final id = stamp.toRadixString(36);
       final dir = await _dir();
       final entry = HistoryEntry(id: id, fileName: fileName, createdAt: now, segments: segments);
-      final map = {
-        'id': entry.id,
-        'file': entry.fileName,
-        'created_at': entry.createdAt,
-        'segments': segments
-            .map((s) => {'start_ms': s.startMs, 'end_ms': s.endMs, 'text': s.text})
-            .toList(),
-      };
+      final map = historyEntryToMap(entry);
       await File(p.join(dir.path, '$id.json')).writeAsString(jsonEncode(map));
       await _prune(dir);
       return entry;

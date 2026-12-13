@@ -48,6 +48,40 @@ void write_wav(const std::string& path, uint32_t rate, uint16_t channels,
     }
 }
 
+// Write a WAVE_FORMAT_EXTENSIBLE PCM16 WAV, the layout many recorders use.
+void write_wav_extensible(const std::string& path, uint32_t rate, uint16_t channels,
+                          const std::vector<float>& interleaved)
+{
+    const uint16_t bits = 16;
+    const uint32_t block_align = channels * (bits / 8);
+    const uint32_t data_size = static_cast<uint32_t>(interleaved.size()) * (bits / 8);
+    const uint32_t fmt_size = 40;
+
+    std::ofstream f(path, std::ios::binary);
+    auto w16 = [&](uint16_t v) { f.write(reinterpret_cast<const char*>(&v), 2); };
+    auto w32 = [&](uint32_t v) { f.write(reinterpret_cast<const char*>(&v), 4); };
+
+    f.write("RIFF", 4); w32(4 + (8 + fmt_size) + (8 + data_size)); f.write("WAVE", 4);
+    f.write("fmt ", 4); w32(fmt_size);
+    w16(0xFFFE);            // WAVE_FORMAT_EXTENSIBLE
+    w16(channels);
+    w32(rate);
+    w32(rate * block_align);
+    w16(static_cast<uint16_t>(block_align));
+    w16(bits);
+    w16(22);               // cbSize
+    w16(bits);             // valid bits
+    w32(channels == 2 ? 3 : 4); // channel mask
+    // SubFormat GUID KSDATAFORMAT_SUBTYPE_PCM: 00000001-0000-0010-8000-00aa00389b71.
+    w32(1); w16(0); w16(0x10);
+    f.write("\x80\x00\x00\xaa\x00\x38\x9b\x71", 8);
+    f.write("data", 4); w32(data_size);
+    for (float s : interleaved) {
+        int16_t v = static_cast<int16_t>(std::lround(s * 32767.0f));
+        f.write(reinterpret_cast<const char*>(&v), 2);
+    }
+}
+
 std::vector<float> sine(uint32_t rate, double seconds, double freq, size_t channels)
 {
     const size_t n = static_cast<size_t>(rate * seconds);
@@ -102,6 +136,29 @@ void test_wav_8bit()
     kikoe::PcmAudio audio;
     assert(kikoe::read_wav(p, audio) == kikoe::ErrorCode::Ok);
     assert(audio.samples.size() == 1600);
+    std::remove(p.c_str());
+}
+
+void test_wav_extensible_format()
+{
+    const std::string p = temp_path("extensible.wav");
+    write_wav_extensible(p, 16000, 1, sine(16000, 0.25, 440.0, 1));
+    kikoe::PcmAudio audio;
+    assert(kikoe::read_wav(p, audio) == kikoe::ErrorCode::Ok);
+    assert(audio.samples.size() == 4000);
+    std::remove(p.c_str());
+}
+
+void test_wav_extensible_stereo()
+{
+    const std::string p = temp_path("extensible-stereo.wav");
+    std::vector<float> interleaved;
+    for (int i = 0; i < 160; ++i) { interleaved.push_back(0.5f); interleaved.push_back(0.3f); }
+    write_wav_extensible(p, 16000, 2, interleaved);
+    kikoe::PcmAudio audio;
+    assert(kikoe::read_wav(p, audio) == kikoe::ErrorCode::Ok);
+    assert(audio.samples.size() == 160);
+    for (float v : audio.samples) assert(std::fabs(v - 0.4f) < 0.01f);
     std::remove(p.c_str());
 }
 
@@ -215,6 +272,8 @@ int main()
     test_wav_stereo_downmix();
     test_wav_upsample_32k_to_16k();
     test_wav_8bit();
+    test_wav_extensible_format();
+    test_wav_extensible_stereo();
     test_wav_garbage_rejected();
     test_wav_missing_file();
     test_engine_rejects_missing_model();

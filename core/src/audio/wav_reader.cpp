@@ -51,6 +51,13 @@ bool parse_wav_header(const uint8_t* buf, size_t size, WavInfo& info, std::strin
             info.channels = read_le<uint16_t>(buf + payload + 2);
             info.sample_rate = read_le<uint32_t>(buf + payload + 4);
             info.bits_per_sample = read_le<uint16_t>(buf + payload + 14);
+            // WAVE_FORMAT_EXTENSIBLE stores the real encoding in the first two
+            // bytes of the SubFormat GUID at offset 24. It is common for
+            // 24-bit and multichannel files.
+            if (info.audio_format == 0xFFFE) {
+                if (chunk_size < 40) { why = "extensible fmt chunk too small"; return false; }
+                info.audio_format = read_le<uint16_t>(buf + payload + 24);
+            }
             have_fmt = true;
         } else if (std::memcmp(id, "data", 4) == 0) {
             info.data_offset = payload;
