@@ -12,6 +12,7 @@ Rilis penyempurnaan yang menutup tiga celah tersisa setelah perburuan bug.
 ### Fitur baru
 
 - **Tinjau dari riwayat.** Entri tersimpan kini menyimpan confidence, pembicara, dan timing kata, dan viewer riwayat punya aksi Tinjau yang membuka layar review lengkap. Entri lama tetap termuat dan hanya tidak memiliki data tambahan itu.
+- **Undo dan redo di editor.** Setiap perubahan destruktif di editor transkrip (ganti semua, geser timing, pembersihan, pisah, gabung, hapus) bisa diurungkan dan diulangi dari toolbar atau Ctrl+Z / Ctrl+Y, dengan riwayat yang dibatasi.
 
 ### Perbaikan bug
 
@@ -22,7 +23,7 @@ Rilis penyempurnaan yang menutup tiga celah tersisa setelah perburuan bug.
 
 - **Terjemahan berbasis placeholder.** String yang menyematkan nilai (path tersimpan, progres unduhan, file berikutnya, pemberitahuan update, format simpan) kini diterjemahkan lewat placeholder `{name}` alih-alih tetap Inggris, dan satu entri terjemahan duplikat yang mati dihapus.
 - **File riwayat tetap kecil:** metadata opsional hanya ditulis bila ada.
-- **Tes baru:** dua tes WAV core (extensible mono dan stereo), empat tes codec riwayat per aplikasi, dan satu tes terjemahan placeholder per aplikasi. Rangkaian Android kini 40 tes, desktop 31.
+- **Tes baru:** dua tes WAV core (extensible mono dan stereo), empat tes codec riwayat per aplikasi, dan satu tes terjemahan placeholder per aplikasi. Rangkaian Android kini 44 tes, desktop 35.
 
 ## v4.1.0
 

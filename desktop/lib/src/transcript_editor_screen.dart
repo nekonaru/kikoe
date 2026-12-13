@@ -6,11 +6,13 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'kikoe_theme.dart';
 import 'l10n.dart';
 import 'transcript_editor_logic.dart';
 import 'transcript_ops.dart';
+import 'undo_stack.dart';
 
 export 'transcript_ops.dart' show SegmentEntry;
 
@@ -28,6 +30,12 @@ class TranscriptEditorScreen extends StatefulWidget {
   State<TranscriptEditorScreen> createState() => _TranscriptEditorScreenState();
 }
 
+class _EditorSnapshot {
+  _EditorSnapshot(this.segments, this.texts);
+  final List<SegmentEntry> segments;
+  final List<String> texts;
+}
+
 class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   late final List<TextEditingController> _controllers;
   late final List<SegmentEntry> _working;
@@ -36,6 +44,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   final _shiftController = TextEditingController(text: '0');
   bool _showTools = false;
   bool _caseSensitive = false;
+  final _undoStack = UndoStack<_EditorSnapshot>();
 
   @override
   void initState() {
@@ -67,6 +76,43 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
+  _EditorSnapshot _snapshot() => _EditorSnapshot(
+        _working.map((s) => SegmentEntry(s.startMs, s.endMs, s.text)).toList(),
+        _controllers.map((c) => c.text).toList(),
+      );
+
+  /// Records the current state before a destructive edit.
+  void _pushUndo() {
+    for (var i = 0; i < _controllers.length; i++) {
+      _working[i].text = _controllers[i].text;
+    }
+    _undoStack.push(_snapshot());
+    setState(() {});
+  }
+
+  void _restore(_EditorSnapshot snapshot) {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    _controllers
+      ..clear()
+      ..addAll(snapshot.texts.map((t) => TextEditingController(text: t)));
+    _working
+      ..clear()
+      ..addAll(snapshot.segments);
+    setState(() {});
+  }
+
+  void _undo() {
+    final snapshot = _undoStack.undo(_snapshot());
+    if (snapshot != null) _restore(snapshot);
+  }
+
+  void _redo() {
+    final snapshot = _undoStack.redo(_snapshot());
+    if (snapshot != null) _restore(snapshot);
+  }
+
   void _save() {
     for (var i = 0; i < _controllers.length; i++) {
       _working[i].text = _controllers[i].text;
@@ -78,6 +124,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   void _replaceAll() {
     final needle = _findController.text;
     if (needle.isEmpty) return;
+    _pushUndo();
     final texts = _controllers.map((c) => c.text).toList();
     final count = replaceAcross(texts, needle, _replaceController.text,
         caseSensitive: _caseSensitive);
@@ -90,6 +137,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   void _applyShift() {
     final milliseconds = int.tryParse(_shiftController.text.trim()) ?? 0;
     if (milliseconds == 0) return;
+    _pushUndo();
     shiftTiming(
       _working.map((s) => s.startMs).toList(),
       _working.map((s) => s.endMs).toList(),
@@ -100,6 +148,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   }
 
   void _cleanup() {
+    _pushUndo();
     final temp = List.generate(
       _working.length,
       (i) => SegmentEntry(_working[i].startMs, _working[i].endMs, _controllers[i].text),
@@ -113,6 +162,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   }
 
   void _splitSegment(int index) {
+    _pushUndo();
     _working[index].text = _controllers[index].text;
     final mid = _working[index].startMs +
         ((_working[index].endMs - _working[index].startMs) ~/ 2);
@@ -124,6 +174,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
 
   void _mergeWithNext(int index) {
     if (index + 1 >= _working.length) return;
+    _pushUndo();
     _working[index].text = _controllers[index].text;
     _working[index + 1].text = _controllers[index + 1].text;
     if (mergeSegments(_working, index)) {
@@ -135,6 +186,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   }
 
   void _deleteSegment(int index) {
+    _pushUndo();
     _controllers[index].dispose();
     _controllers.removeAt(index);
     _working.removeAt(index);
@@ -222,6 +274,16 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
         title: Text(tr('Edit transcript')),
         actions: [
           IconButton(
+            tooltip: tr('Undo'),
+            icon: const Icon(Icons.undo, color: kDim),
+            onPressed: _undoStack.canUndo ? _undo : null,
+          ),
+          IconButton(
+            tooltip: tr('Redo'),
+            icon: const Icon(Icons.redo, color: kDim),
+            onPressed: _undoStack.canRedo ? _redo : null,
+          ),
+          IconButton(
             tooltip: tr('Clean repeated words'),
             icon: const Icon(Icons.cleaning_services, color: kBrand),
             onPressed: _cleanup,
@@ -239,8 +301,16 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: ListView.separated(
+      body: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true): _undo,
+          const SingleActivator(LogicalKeyboardKey.keyZ, meta: true): _undo,
+          const SingleActivator(LogicalKeyboardKey.keyY, control: true): _redo,
+        },
+        child: Focus(
+          autofocus: true,
+          child: SafeArea(
+            child: ListView.separated(
           padding: const EdgeInsets.all(14),
           itemCount: _working.length + (_showTools ? 1 : 0),
           separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -306,6 +376,8 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
               ),
             );
           },
+            ),
+          ),
         ),
       ),
       bottomNavigationBar: Container(

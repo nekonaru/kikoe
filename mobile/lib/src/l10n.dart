@@ -91,6 +91,8 @@ class L10n extends ChangeNotifier {
 }
 
 const Map<String, String> faqId = {
+    'Redo': 'Ulangi',
+    'Undo': 'Urungkan',
     'Could not save: {error}': 'Gagal menyimpan: {error}',
     'Download {model}': 'Unduh {model}',
     'Download {model} ({size} MB)': 'Unduh {model} ({size} MB)',
