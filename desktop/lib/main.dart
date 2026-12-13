@@ -135,7 +135,7 @@ class _KikoeHomeState extends State<KikoeHome> {
 
   Future<void> _pickOutDir() async {
     final dir = await FilePicker.platform.getDirectoryPath(
-      dialogTitle: 'Choose output folder',
+      dialogTitle: tr('Choose output folder'),
     );
     if (dir != null) s.setCustomOutDir(dir);
   }
@@ -232,25 +232,25 @@ class _Header extends StatelessWidget {
           const Spacer(),
           if (!state.ffiReady)
             Tooltip(
-              message: state.ffiError ?? 'The kikoe_ffi library did not load. Transcription is unavailable.',
+              message: state.ffiError ?? tr('The kikoe_ffi library did not load. Transcription is unavailable.'),
               child: const Icon(Icons.warning_amber_rounded, color: kBrand),
             ),
           IconButton(
-            tooltip: 'History',
+            tooltip: tr('History'),
             icon: const Icon(Icons.history, color: kText),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const HistoryScreen()),
             ),
           ),
           IconButton(
-            tooltip: 'FAQ',
+            tooltip: tr('FAQ'),
             icon: const Icon(Icons.help_outline, color: kText),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const FaqScreen()),
             ),
           ),
           IconButton(
-            tooltip: 'About',
+            tooltip: tr('About'),
             icon: const Icon(Icons.info_outline, color: kText),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AboutScreen()),
@@ -375,7 +375,7 @@ class _ControlPanel extends StatelessWidget {
                           style: const TextStyle(fontSize: 10, color: kDim)),
                     ),
                     IconButton(
-                      tooltip: 'Delete imported model',
+                      tooltip: tr('Delete imported model'),
                       icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
                       onPressed: () => s.removeCustomModel(m),
                     ),
@@ -394,7 +394,7 @@ class _ControlPanel extends StatelessWidget {
               await s.importModel(path, p.basenameWithoutExtension(path));
             },
             icon: const Icon(Icons.file_upload_outlined, size: 16),
-            label: const Text('Import a model…'),
+            label: Text(tr('Import a model…')),
           ),
           SizedBox(height: 6),
           if (!s.selectedModelCached)
@@ -587,7 +587,7 @@ class _ControlPanel extends StatelessWidget {
               ),
               if (s.activePromptName != null)
                 IconButton(
-                  tooltip: 'Delete prompt',
+                  tooltip: tr('Delete prompt'),
                   icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
                   onPressed: () => s.removePrompt(s.activePromptName!),
                 ),
@@ -664,7 +664,7 @@ class _PromptFieldState extends State<_PromptField> {
       maxLines: 3,
       style: const TextStyle(fontSize: 12, color: kText),
       decoration: InputDecoration(
-        hintText: 'Names, jargon, e.g. Kikoe, Prasetyo…',
+        hintText: tr('Names, jargon, e.g. Kikoe, Prasetyo…'),
         hintStyle: const TextStyle(fontSize: 12, color: kDim),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -763,7 +763,7 @@ class _StartButton extends StatelessWidget {
         onPressed: canStart ? state.start : null,
         style: FilledButton.styleFrom(backgroundColor: kBrandFill),
         icon: const Icon(Icons.play_arrow),
-        label: Text(state.selectedModelCached ? 'Transcribe' : 'Download the model first'),
+        label: Text(state.selectedModelCached ? tr('Transcribe') : tr('Download the model first')),
       ),
     );
   }
@@ -829,7 +829,7 @@ class _DropHint extends StatelessWidget {
               Text(tr('or click to browse'), style: TextStyle(color: kDim)),
               const SizedBox(height: 14),
               Text(
-                'Supports ${_QueuePanel._supported}',
+                trArgs('Supports {formats}', {'formats': _QueuePanel._supported}),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: kDim),
               ),
@@ -907,7 +907,7 @@ class _ItemTile extends StatelessWidget {
                 if (item.segments.isNotEmpty)
                   IconButton(
                     icon: const Icon(Icons.fact_check_outlined, size: 18),
-                    tooltip: 'Review transcript',
+                    tooltip: tr('Review transcript'),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -933,7 +933,7 @@ class _ItemTile extends StatelessWidget {
                 IconButton(
                   icon: Icon(running ? Icons.stop_circle_outlined : Icons.close),
                   onPressed: () => state.removeItem(item),
-                  tooltip: running ? 'Cancel' : 'Remove',
+                  tooltip: running ? tr('Cancel') : tr('Remove'),
                 ),
               ],
             ),
@@ -994,7 +994,7 @@ class _ItemTile extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Edit transcript',
+                      tooltip: tr('Edit transcript'),
                       icon: const Icon(Icons.edit_outlined, size: 18, color: kDim),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -1015,13 +1015,13 @@ class _ItemTile extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Copy transcript',
+                      tooltip: tr('Copy transcript'),
                       icon: const Icon(Icons.content_copy, size: 18, color: kDim),
                       onPressed: () => state.copyTranscript(item),
                     ),
                     if (item.outputPath != null)
                       IconButton(
-                        tooltip: 'Open output folder',
+                        tooltip: tr('Open output folder'),
                         icon: const Icon(Icons.folder_open, size: 18, color: kDim),
                         onPressed: () => state.revealInFolder(item.outputPath!),
                       ),
@@ -1052,7 +1052,7 @@ class _StatusBar extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            total == 0 ? 'No files queued' : '$done/$total done',
+            total == 0 ? tr('No files queued') : '$done/$total done',
             style: const TextStyle(fontSize: 12, color: kDim),
           ),
           const Spacer(),

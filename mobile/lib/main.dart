@@ -213,9 +213,9 @@ class _KikoeHomeState extends State<KikoeHome> {
           icon: const Icon(Icons.folder_open, color: kBrand),
           title: Text(tr('Save transcripts to Downloads')),
           content: Text(
-            '${tr('Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ')}'
-            'On this Android version, that needs the storage permission. '
-            'Your audio files never leave the device either way.',
+            tr('Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ') +
+                tr('On this Android version, that needs the storage permission. ') +
+                tr('Your audio files never leave the device either way.'),
           ),
           actions: [
             TextButton(
@@ -284,21 +284,21 @@ class _KikoeHomeState extends State<KikoeHome> {
             ),
             actions: [
               IconButton(
-                tooltip: 'History',
+                tooltip: tr('History'),
                 icon: const Icon(Icons.history, color: kText),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const HistoryScreen()),
                 ),
               ),
               IconButton(
-                tooltip: 'FAQ',
+                tooltip: tr('FAQ'),
                 icon: const Icon(Icons.help_outline, color: kText),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const FaqScreen()),
                 ),
               ),
               IconButton(
-                tooltip: 'About',
+                tooltip: tr('About'),
                 icon: const Icon(Icons.info_outline, color: kText),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AboutScreen()),
@@ -352,11 +352,13 @@ class _KikoeHomeState extends State<KikoeHome> {
                   const SizedBox(height: 6),
                   Text(
                     state.stage == JobStage.decoding
-                        ? 'Decoding media…'
+                        ? tr('Decoding media…')
                         : state.progress > 0
-                            ? 'Transcribing… ${state.progress}%'
-                                '${state.etaMs != null ? ' · ${tr('Estimated finish')} ${formatEtaLabel(state.etaMs!)}' : ''}'
-                            : 'Transcribing…',
+                            ? trArgs('Transcribing… {percent}%', {'percent': '${state.progress}'}) +
+                                (state.etaMs != null
+                                    ? ' · ${tr('Estimated finish')} ${formatEtaLabel(state.etaMs!)}'
+                                    : '')
+                            : tr('Transcribing…'),
                     style: const TextStyle(fontSize: 12, color: kDim),
                   ),
                 ],
@@ -374,7 +376,7 @@ class _KikoeHomeState extends State<KikoeHome> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: 'Review transcript',
+                            tooltip: tr('Review transcript'),
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -401,7 +403,7 @@ class _KikoeHomeState extends State<KikoeHome> {
                                 color: kDim, size: 20),
                           ),
                           IconButton(
-                            tooltip: 'Edit transcript',
+                            tooltip: tr('Edit transcript'),
                             onPressed: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
@@ -423,7 +425,7 @@ class _KikoeHomeState extends State<KikoeHome> {
                             icon: const Icon(Icons.edit_outlined, color: kDim, size: 20),
                           ),
                           IconButton(
-                            tooltip: 'Copy transcript',
+                            tooltip: tr('Copy transcript'),
                             onPressed: () {
                               Clipboard.setData(
                                 ClipboardData(
@@ -473,7 +475,7 @@ class _KikoeHomeState extends State<KikoeHome> {
                       OutlinedButton.icon(
                         onPressed: () => state.shareTranscription('txt', (path) async {
                           await SharePlus.instance.share(
-                            ShareParams(files: [XFile(path)], text: 'Kikoe transcript'),
+                            ShareParams(files: [XFile(path)], text: tr('Kikoe transcript')),
                           );
                         }),
                         icon: const Icon(Icons.share, size: 18),
@@ -806,7 +808,7 @@ class _ModelSection extends StatelessWidget {
                           style: const TextStyle(fontSize: 10, color: kDim)),
                     ),
                     IconButton(
-                      tooltip: 'Delete imported model',
+                      tooltip: tr('Delete imported model'),
                       icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
                       onPressed: () => state.removeCustomModel(m),
                     ),
@@ -824,7 +826,7 @@ class _ModelSection extends StatelessWidget {
               await state.importModel(path, p.basenameWithoutExtension(path));
             },
             icon: const Icon(Icons.file_upload_outlined, size: 16),
-            label: const Text('Import a model…'),
+            label: Text(tr('Import a model…')),
           ),
           SizedBox(height: 10),
           if (percent != null) ...[
@@ -890,8 +892,8 @@ class _PromptFieldState extends State<_PromptField> {
       maxLines: 3,
       style: const TextStyle(fontSize: 12, color: kText),
       decoration: InputDecoration(
-        labelText: 'Custom vocabulary (optional)',
-        hintText: 'Names, jargon, e.g. Kikoe, Prasetyo, .srt…',
+        labelText: tr('Custom vocabulary (optional)'),
+        hintText: tr('Names, jargon, e.g. Kikoe, Prasetyo, .srt…'),
         hintStyle: const TextStyle(fontSize: 12, color: kDim),
         labelStyle: const TextStyle(fontSize: 12, color: kDim),
         border: InputBorder.none,
@@ -1054,7 +1056,7 @@ class _OptionsSection extends StatelessWidget {
               ),
               if (state.activePromptName != null)
                 IconButton(
-                  tooltip: 'Delete prompt',
+                  tooltip: tr('Delete prompt'),
                   icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
                   onPressed: () => state.removePrompt(state.activePromptName!),
                 ),
@@ -1069,7 +1071,7 @@ class _OptionsSection extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Downloading Silero VAD model… ${state.downloadPercentOf('vad-silero')}%',
+                      trArgs('Downloading Silero VAD model… {percent}%', {'percent': '${state.downloadPercentOf('vad-silero')}'}),
                       style: const TextStyle(fontSize: 12, color: kDim),
                     ),
                   ),
@@ -1109,12 +1111,12 @@ class _ActionButton extends StatelessWidget {
         style: FilledButton.styleFrom(backgroundColor: kBrandFill, foregroundColor: Colors.white),
         icon: const Icon(Icons.play_arrow),
         label: Text(done
-            ? 'Transcribe again'
+            ? tr('Transcribe again')
             : ready
                 ? 'Transcribe'
                 : state.inputPath == null
-                    ? 'Pick a file first'
-                    : 'Download the model first'),
+                    ? tr('Pick a file first')
+                    : tr('Download the model first')),
       ),
     );
   }
