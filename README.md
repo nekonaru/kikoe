@@ -67,6 +67,14 @@ full product spec.
 | **Share to Kikoe** | Share any audio or video from another app straight into Kikoe |
 | **Progress notification** | Ongoing notification with progress while a job runs |
 | **Model management** | Download and remove models in-app; checksum verified after every download |
+| **Import models** | Use any ggml `.bin` or `.gguf` model, not only the built-in list |
+| **Speed and quality presets** | Fast, Balanced and Accurate presets; any model, including medium and large turbo, can still be picked |
+| **Word timestamps and speakers** | Optional per-word timing and tinydiarize speaker labels |
+| **Review screen** | Confidence bands, speaker chips, a word view and filters for every result |
+| **Live finish estimate** | The progress bar shows a measured ETA beside the percentage |
+| **History search** | Filter saved transcriptions by file name or transcript text |
+| **Prompt library** | Save, switch and remove named vocabulary prompts |
+| **Editor tools** | Find and replace, timing shift, split, merge, delete, repeated-word cleanup, undo and redo |
 
 ### Desktop app
 
@@ -80,18 +88,33 @@ full product spec.
 | **Live progress** | Native progress polled from kk_last_progress(), shown per queue item |
 | **History** | Your last 50 transcriptions, export from there |
 | **Custom vocabulary** | Help the model learn your product and place names |
+| **Import models** | Use any ggml `.bin` or `.gguf` model alongside the built-in list |
+| **Command palette** | Ctrl+K for pick files, start, cancel and history |
+| **Speed and quality presets** | Fast, Balanced and Accurate; every model stays available |
+| **Word timestamps and speakers** | Optional per-word timing and tinydiarize speaker labels |
+| **Review screen** | Confidence bands, speaker chips, word view and filters |
+| **Live finish estimate** | Measured ETA beside the progress percentage |
+| **History search** | Filter saved transcriptions by name or text |
+| **Prompt library** | Save, switch and remove named vocabulary prompts |
+| **Editor tools** | Find and replace, timing shift, split, merge, delete, cleanup, undo and redo |
 
 ### CLI
 
 | Feature | Description |
 |---------|-------------|
 | **Any media** | WAV natively; MP4, MKV, MP3, M4A, FLAC and more through FFmpeg |
-| **Output formats** | TXT, SRT, VTT, JSON |
+| **Output formats** | TXT, SRT, VTT, JSON, MD, CSV |
 | **Batch mode** | Multiple files with per-file outputs (`--outdir`) |
 | **VAD silence filtering** | Optional Silero VAD (`--vad`) |
 | **Verified model downloads** | SHA-256 checked after every download, resumable (`kikoe --download-model`) |
 | **Whisper language set** | Every language Whisper supports, `--lang <code>` or `auto`, plus translate mode to English |
 | **Cancellation** | Ctrl+C cancels cleanly |
+| **Quality modes** | `--quality fast`, `balanced` or `accurate` (beam search) |
+| **Word timestamps and speaker turns** | `--word-timestamps` and `--diarize` |
+| **Config file** | `kikoe.toml` supplies defaults, explicit flags still win |
+| **Prompt file** | `--prompt-file` reads a multi-line vocabulary hint from disk |
+| **Watch mode** | `--watch DIR` transcribes new files as they appear |
+| **Dry run and benchmark** | `--dry-run` reports duration without transcribing; `--benchmark` prints measured wall time |
 
 ### Everywhere
 
@@ -247,6 +270,8 @@ flutter build apk --release --split-per-abi
 - `kikoe *.mp3 --outdir transcripts/` for a batch
 - `kikoe --vad input.mp4` to skip silence
 - `kikoe --lang auto input.mp4` to auto-detect the language
+- `kikoe --quality accurate input.mp4` for beam search when accuracy matters more than speed
+- `kikoe --watch incoming/ --outdir transcripts/` to transcribe files as they arrive
 - Desktop: save TXT/SRT/VTT/JSON per file; transcripts land in Downloads/kikoe by default (change in the sidebar)
 - Android: files save into Downloads/kikoe; share a video from your gallery app into Kikoe
 
@@ -263,8 +288,8 @@ kikoe/
 │   └── src/                 # engine, decoder, model manager, formatters
 ├── desktop/                 # Desktop apps for Windows, Linux and macOS (Flutter)
 ├── mobile/                  # Android app (Flutter + Dart FFI, Kotlin MediaCodec)
-├── scripts/                 # release notes builder
-├── tests/                   # ctest suite (formatter, C API contract)
+├── scripts/                 # release notes builder, transcription benchmark
+├── tests/                   # ctest suite (core, formatter, C API contract)
 ├── third_party/whisper.cpp  # git submodule (v1.9.5)
 ├── .github/workflows/ci.yml # build, test, package, release, secret scan
 ├── CMakeLists.txt           # core and CLI build
@@ -411,31 +436,32 @@ Into the Downloads/kikoe folder on your device, by default. The desktop app can 
 <details>
 <summary><b>Are there keyboard shortcuts?</b></summary>
 
-Yes, desktop only: Ctrl+O picks files, Ctrl+Enter starts the queue, Esc cancels the running transcription.
+Yes, desktop only: Ctrl+O picks files, Ctrl+K opens the command palette, Ctrl+Enter starts the queue, Esc cancels the running transcription. In the transcript editor, Ctrl+Z and Ctrl+Y undo and redo.
 
 </details>
 
-How do I support Kikoe?
+<details>
+<summary><b>How do I support Kikoe?</b></summary>
 
 Star it on GitHub, or sponsor via GitHub Sponsors, Saweria, SociaBuzz or BagiBagi. Links live in About (the info icon) in both apps: About > Sponsor Kikoe.
 
 </details>
 
----
-
 <details>
 <summary><b>Can I edit a transcript after it is done?</b></summary>
 
-Yes. Tap the pencil icon on the transcript header. Each segment becomes a text field; saving replaces the text while keeping SRT/VTT timestamps intact.
+Yes. Tap the pencil icon on the transcript header. Each segment becomes a text field; saving replaces the text while keeping SRT/VTT timestamps intact. The toolbar also offers find and replace, a timing shift, repeated-word cleanup, split, merge, delete, undo and redo.
 
 </details>
 
 <details>
 <summary><b>Where are my past transcriptions?</b></summary>
 
-The history icon (clock) in the app bar lists your last 50. Tap any to view, copy or export it; tap the X to delete it.
+Open History from the bottom bar (Android) or the history icon (desktop). It lists your last 50; tap any to view, review, copy or export it, and tap the X to delete it.
 
 </details>
+
+---
 
 ## Author
 

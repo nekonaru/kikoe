@@ -11,6 +11,13 @@ void main() {
     expect(L10n.instance.t('Pick an audio or video file'), 'Pick an audio or video file');
   });
 
+  test('trArgs translates the template and fills placeholders', () async {
+    await L10n.instance.setLocale('id');
+    expect(trArgs('Saved to {path}', {'path': 'Downloads/kikoe/a.srt'}),
+        'Tersimpan ke Downloads/kikoe/a.srt');
+    expect(trArgs('Unknown {x}', {'x': 'y'}), 'Unknown y');
+  });
+
   test('Indonesian translates known keys and falls back for unknown', () async {
     await L10n.instance.setLocale('id');
     expect(L10n.instance.t('Cancel'), 'Batal');

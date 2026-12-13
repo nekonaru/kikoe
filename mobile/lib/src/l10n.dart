@@ -91,6 +91,63 @@ class L10n extends ChangeNotifier {
 }
 
 const Map<String, String> faqId = {
+    'Add files…': 'Tambah file…',
+    'App information': 'Informasi aplikasi',
+    'Built by': 'Dibuat oleh',
+    'Choose…': 'Pilih…',
+    'Copied to clipboard': 'Disalin ke clipboard',
+    'Credits': 'Kredit',
+    'Download the model first': 'Unduh model dulu',
+    'Model': 'Model',
+    'Options': 'Opsi',
+    'Pick a file first': 'Pilih file dulu',
+    'Preview': 'Pratinjau',
+    'Remove': 'Hapus',
+    'Reset': 'Reset',
+    'Save format': 'Format simpan',
+    'Save or share': 'Simpan atau bagikan',
+    'Segment text…': 'Teks segmen…',
+    'Support': 'Dukungan',
+    'Threads': 'Thread',
+    'Transcribe again': 'Transkrip lagi',
+    'Transcript': 'Transkrip',
+    'Use GPU (GPU build)': 'Pakai GPU (build GPU)',
+    'Ways to support': 'Cara mendukung',
+    'Write transcripts to the output folder when done': 'Tulis transkrip ke folder keluaran saat selesai',
+    'auto': 'otomatis',
+    'or click to browse': 'atau klik untuk menelusuri',
+    'Choose output folder': 'Pilih folder keluaran',
+    'Copy transcript': 'Salin transkrip',
+    'Custom vocabulary (optional)': 'Kosakata khusus (opsional)',
+    'Decoding media…': 'Mendekode media…',
+    'Delete imported model': 'Hapus model impor',
+    'Delete prompt': 'Hapus prompt',
+    'Downloading Silero VAD model… {percent}%': 'Mengunduh model Silero VAD… {percent}%',
+    'Kikoe transcript': 'Transkrip Kikoe',
+    'Names, jargon, e.g. Kikoe, Prasetyo, .srt…': 'Nama, jargon, mis. Kikoe, Prasetyo, .srt…',
+    'Names, jargon, e.g. Kikoe, Prasetyo…': 'Nama, jargon, mis. Kikoe, Prasetyo…',
+    'No files queued': 'Belum ada file di antrean',
+    'On this Android version, that needs the storage permission. ': 'Di versi Android ini, itu membutuhkan izin penyimpanan. ',
+    'Open output folder': 'Buka folder keluaran',
+    'Supports {formats}': 'Mendukung {formats}',
+    'The kikoe_ffi library did not load. Transcription is unavailable.': 'Library kikoe_ffi gagal dimuat. Transkripsi tidak tersedia.',
+    'Transcribing…': 'Mentranskrip…',
+    'Transcribing… {percent}%': 'Mentranskrip… {percent}%',
+    'Your audio files never leave the device either way.': 'File audiomu tetap tidak keluar dari perangkat.',
+    'Redo': 'Ulangi',
+    'Undo': 'Urungkan',
+    'Could not save: {error}': 'Gagal menyimpan: {error}',
+    'Download {model}': 'Unduh {model}',
+    'Download {model} ({size} MB)': 'Unduh {model} ({size} MB)',
+    'Downloading {model}.': 'Mengunduh {model}.',
+    'Downloading {model}… {percent}%': 'Mengunduh {model}… {percent}%',
+    'Next: {file}': 'Berikutnya: {file}',
+    'Save {format}': 'Simpan {format}',
+    'Saved to {path}': 'Tersimpan ke {path}',
+    'v{version} is available.': 'v{version} tersedia.',
+    '{date} · {count} words': '{date} · {count} kata',
+    '{note} · cached, works offline': '{note} · tersimpan, berjalan offline',
+    '… {count} more lines': '… {count} baris lagi',
     'History': 'Riwayat',
     'Licenses': 'Lisensi',
     'More': 'Lainnya',
@@ -148,10 +205,9 @@ const Map<String, String> faqId = {
     'Shift timing (ms)': 'Geser timing (ms)',
     'Shifted by': 'Digeser sejauh',
     'segments changed': 'segmen diubah',
-    'Delete imported model': 'Hapus model hasil impor',
     'Import a model…': 'Impor model…',
     'imported': 'diimpor',
-    '聛こえ · offline audio & video transcription': '聛こえ · transkripsi audio & video offline',
+    '聞こえ · offline audio & video transcription': '聞こえ · transkripsi audio & video offline',
     'About > Version. Kikoe asks GitHub for the latest release and tells you whether you are up to date. Nothing is downloaded without you tapping a link.': 'Tentang > Versi. Kikoe bertanya ke GitHub untuk rilis terbaru dan memberi tahu apakah kamu sudah terbaru. Tidak ada yang diunduh tanpa kamu mengetuk tautan.',
     'Are my settings remembered?': 'Apakah pengaturan saya tersimpan?',
     'Are there keyboard shortcuts?': 'Apakah ada pintasan keyboard?',
@@ -204,7 +260,16 @@ const Map<String, String> faqId = {
     'Drop audio or video files here': 'Lepaskan berkas audio atau video di sini',
     'Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ': 'Kikoe menyimpan transkripmu ke Downloads/kikoe agar mudah ditemukan. ',
     'Not downloaded yet. Kikoe needs the model file on this device once; after that, everything runs offline.': 'Belum diunduh. Kikoe perlu berkas model di perangkat ini sekali; setelah itu, semuanya berjalan offline.',
-    'Or share a file to Kikoe from any app.\\nFree, unlimited, 100% offline.': 'Atau bagikan berkas ke Kikoe dari aplikasi lain.\\nGratis, tanpa batas, 100% offline.',
 };
 
 String tr(String source) => L10n.instance.t(source);
+
+/// Translate a template that contains `{name}` placeholders, then fill them
+/// in. English is the source: an untranslated template keeps its English form.
+String trArgs(String template, Map<String, String> args) {
+  var out = tr(template);
+  args.forEach((key, value) {
+    out = out.replaceAll('{$key}', value);
+  });
+  return out;
+}

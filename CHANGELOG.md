@@ -5,6 +5,26 @@ All notable changes to Kikoe are documented here. The format follows
 
 ## Unreleased
 
+## v4.2.0
+
+A completeness release that closes three gaps left after the bug hunt.
+
+### New features
+
+- **Review from history.** Saved entries now keep confidence, speaker and word timing, and the history viewer has a Review action that opens the full review screen. Older entries still load and simply lack the extra data.
+- **Editor undo and redo.** Every destructive edit in the transcript editor (replace all, timing shift, cleanup, split, merge, delete) can be undone and redone from the toolbar or Ctrl+Z / Ctrl+Y, with a bounded history.
+
+### Bug fixes
+
+- **WAVE_FORMAT_EXTENSIBLE WAV files are accepted.** Many recorders write format 0xFFFE with the real encoding in a SubFormat GUID; these files were rejected before. The reader now resolves the GUID, including the common 24-bit and multichannel layouts.
+- **Removing a running item on desktop now actually removes it.** It cancels the native job and disappears from the queue when the job reports back, instead of staying in the list.
+
+### Improvements
+
+- **Placeholder-aware translations.** Strings that embed values (saved path, download progress, next file, update notice, saved format) are now translated through `{name}` placeholders instead of staying English, and a dead duplicate translation entry was removed.
+- **History files stay small:** optional metadata is only written when present.
+- **New tests:** two core WAV tests (mono and stereo extensible), four history codec tests per app and one placeholder translation test per app. Android suite is now 44 tests, desktop 35.
+
 ## v4.1.0
 
 A bug hunt release. Every fix below was traced in code and covered where it could be tested.

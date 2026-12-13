@@ -61,11 +61,20 @@ aplikasi Android. Tanpa akun, tanpa kuota, tanpa cloud. Lihat
 | **Transkripsi di perangkat** | Core C++ yang sama lewat Dart FFI, decoding dengan MediaCodec, tanpa FFmpeg |
 | **Filter keheningan (VAD)** | Silero VAD opsional memangkas bagian hening sebelum transkripsi |
 | **Editor transkrip** | Perbaiki kesalahan sebelum simpan; timestamp SRT/VTT tetap valid |
+| **Progres langsung** | Progres native dari kk_last_progress(), memperbarui bar dan notifikasi |
 | **Riwayat** | 50 transkripsi terakhir, tersimpan di perangkat, bisa dibuka/dibagikan lagi |
 | **Custom vocabulary** | Glossari kata untuk nama produk/tempat, memperbaiki kata yang sering salah dengar |
 | **Bagikan ke Kikoe** | Bagikan audio atau video dari aplikasi lain langsung ke Kikoe |
 | **Notifikasi progres** | Notifikasi berjalan dengan progres selama proses berlangsung |
 | **Manajemen model** | Unduh dan hapus model di dalam aplikasi; checksum diverifikasi setiap unduhan |
+| **Impor model** | Pakai model ggml `.bin` atau `.gguf` apa pun, bukan hanya daftar bawaan |
+| **Preset kecepatan dan kualitas** | Preset Cepat, Seimbang dan Akurat; model apa pun, termasuk medium dan large turbo, tetap bisa dipilih |
+| **Timestamp kata dan pembicara** | Timing per kata opsional dan label pembicara tinydiarize |
+| **Layar tinjau** | Kategori keyakinan, chip pembicara, tampilan kata dan filter untuk setiap hasil |
+| **Perkiraan selesai langsung** | Bar progres menampilkan ETA terukur di samping persentase |
+| **Pencarian riwayat** | Saring transkripsi tersimpan berdasarkan nama file atau isi transkrip |
+| **Pustaka prompt** | Simpan, ganti dan hapus prompt kosakata bernama |
+| **Alat editor** | Cari dan ganti, geser timing, pisah, gabung, hapus, bersihkan kata berulang, undo dan redo |
 
 ### Aplikasi desktop
 
@@ -76,20 +85,36 @@ aplikasi Android. Tanpa akun, tanpa kuota, tanpa cloud. Lihat
 | **Downloads/kikoe default** | Transkrip disimpan ke Downloads/kikoe secara default; pilih folder lain kapan pun, Reset kembali ke default |
 | **Manajemen model** | Unduh dan verifikasi model di dalam aplikasi |
 | **Editor transkrip** | Edit per segmen sebelum simpan; SRT/VTT tetap valid |
+| **Progres langsung** | Progres native dari kk_last_progress(), ditampilkan per item antrean |
 | **Riwayat** | 50 transkripsi terakhir di app, bisa diekspor dari sana |
 | **Custom vocabulary** | Bantu model mengenali nama produk dan tempatmu |
+| **Impor model** | Pakai model ggml `.bin` atau `.gguf` apa pun di samping daftar bawaan |
+| **Palet perintah** | Ctrl+K untuk pilih file, mulai, batal dan riwayat |
+| **Preset kecepatan dan kualitas** | Cepat, Seimbang dan Akurat; semua model tetap tersedia |
+| **Timestamp kata dan pembicara** | Timing per kata opsional dan label pembicara tinydiarize |
+| **Layar tinjau** | Kategori keyakinan, chip pembicara, tampilan kata dan filter |
+| **Perkiraan selesai langsung** | ETA terukur di samping persentase progres |
+| **Pencarian riwayat** | Saring transkripsi tersimpan berdasarkan nama atau teks |
+| **Pustaka prompt** | Simpan, ganti dan hapus prompt kosakata bernama |
+| **Alat editor** | Cari dan ganti, geser timing, pisah, gabung, hapus, pembersihan, undo dan redo |
 
 ### CLI
 
 | Fitur | Deskripsi |
 |-------|-----------|
 | **Semua media** | WAV langsung; MP4, MKV, MP3, M4A, FLAC dan lainnya lewat FFmpeg |
-| **Format keluaran** | TXT, SRT, VTT, JSON |
+| **Format keluaran** | TXT, SRT, VTT, JSON, MD, CSV |
 | **Mode batch** | Banyak file dengan keluaran per file (`--outdir`) |
 | **Filter keheningan VAD** | Silero VAD opsional (`--vad`) |
 | **Unduhan model terverifikasi** | SHA-256 diperiksa setiap unduhan, bisa dilanjutkan (`kikoe --download-model`) |
 | **Seluruh set bahasa Whisper** | Setiap bahasa yang didukung Whisper, `--lang <kode>` atau `auto`, plus mode translate ke Inggris |
 | **Pembatalan** | Ctrl+C membatalkan dengan bersih |
+| **Mode kualitas** | `--quality fast`, `balanced` atau `accurate` (beam search) |
+| **Timestamp kata dan giliran pembicara** | `--word-timestamps` dan `--diarize` |
+| **File konfigurasi** | `kikoe.toml` menyediakan nilai awal, flag eksplisit tetap menang |
+| **File prompt** | `--prompt-file` membaca hint kosakata multi-baris dari disk |
+| **Mode watch** | `--watch DIR` mentranskrip file baru begitu muncul |
+| **Dry run dan benchmark** | `--dry-run` melaporkan durasi tanpa transkripsi; `--benchmark` mencetak waktu tempuh terukur |
 
 ### Semua permukaan
 
@@ -245,6 +270,8 @@ flutter build apk --release --split-per-abi
 - `kikoe *.mp3 --outdir transcripts/` untuk batch
 - `kikoe --vad input.mp4` untuk melewati keheningan
 - `kikoe --lang auto input.mp4` untuk deteksi bahasa otomatis
+- `kikoe --quality accurate input.mp4` untuk beam search saat akurasi lebih penting daripada kecepatan
+- `kikoe --watch incoming/ --outdir transcripts/` untuk mentranskrip file begitu muncul
 - Desktop: simpan TXT/SRT/VTT/JSON per file; transkrip tersimpan di Downloads/kikoe secara default (ubah di sidebar)
 - Android: file tersimpan ke Downloads/kikoe; bagikan video dari galeri ke Kikoe
 
@@ -261,8 +288,8 @@ kikoe/
 │   └── src/                 # engine, decoder, manajer model, formatter
 ├── desktop/                 # aplikasi desktop Windows, Linux dan macOS (Flutter)
 ├── mobile/                  # aplikasi Android (Flutter + Dart FFI, Kotlin MediaCodec)
-├── scripts/                 # pembuat catatan rilis
-├── tests/                   # suite ctest (formatter, kontrak C API)
+├── scripts/                 # pembuat catatan rilis, benchmark transkripsi
+├── tests/                   # suite ctest (core, formatter, kontrak C API)
 ├── third_party/whisper.cpp  # git submodule (v1.9.5)
 ├── .github/workflows/ci.yml # build, test, kemas, rilis, pemindaian rahasia
 ├── CMakeLists.txt           # build core dan CLI
@@ -409,31 +436,32 @@ Ke folder Downloads/kikoe di perangkatmu, secara default. Aplikasi desktop bisa 
 <details>
 <summary><b>Apakah ada pintasan keyboard?</b></summary>
 
-Ada, khusus desktop: Ctrl+O memilih file, Ctrl+Enter memulai antrean, Esc membatalkan transkripsi yang sedang berjalan.
+Ada, khusus desktop: Ctrl+O memilih file, Ctrl+K membuka palet perintah, Ctrl+Enter memulai antrean, Esc membatalkan transkripsi yang sedang berjalan. Di editor transkrip, Ctrl+Z dan Ctrl+Y mengurungkan dan mengulangi.
 
 </details>
 
-Bagaimana cara mendukung Kikoe?
+<details>
+<summary><b>Bagaimana cara mendukung Kikoe?</b></summary>
 
 Beri bintang di GitHub, atau sponsor lewat GitHub Sponsors, Saweria, SociaBuzz atau BagiBagi. Tautannya ada di About (ikon info) di kedua aplikasi: About > Sponsor Kikoe.
 
 </details>
 
----
-
 <details>
 <summary><b>Bisakah saya memperbaiki transkrip setelah selesai?</b></summary>
 
-Bisa. Ketuk ikon pensil di header transkrip. Setiap segmen menjadi bidang teks; menyimpan mengganti teks sementara timestamp SRT/VTT tetap utuh.
+Bisa. Ketuk ikon pensil di header transkrip. Setiap segmen menjadi bidang teks; menyimpan mengganti teks sementara timestamp SRT/VTT tetap utuh. Toolbar juga menyediakan cari dan ganti, geser timing, pembersihan kata berulang, pisah, gabung, hapus, undo dan redo.
 
 </details>
 
 <details>
 <summary><b>Di mana transkripsi saya yang lalu?</b></summary>
 
-Ikon riwayat (jam) di app bar menampilkan 50 transkripsi terakhir. Ketuk mana saja untuk melihat, menyalin atau mengekspornya; ketuk X untuk menghapus.
+Buka Riwayat dari bilah bawah (Android) atau ikon riwayat (desktop). Daftar menampilkan 50 transkripsi terakhir; ketuk mana saja untuk melihat, meninjau, menyalin atau mengekspornya, dan ketuk X untuk menghapus.
 
 </details>
+
+---
 
 ## Penulis
 
