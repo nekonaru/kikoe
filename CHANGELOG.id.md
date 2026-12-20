@@ -5,6 +5,27 @@ Semua perubahan penting Kikoe didokumentasikan di sini. Formatnya mengikuti
 
 ## Belum dirilis
 
+## v4.3.0
+
+Rilis poles desain. Fitur sama, hierarki lebih jelas, state konsisten dan gerak yang bermakna.
+
+### Fitur baru
+
+- **Kartu progres langsung.** Job yang berjalan menampilkan tahap, persentase dengan angka tabular, dan perkiraan selesai dalam satu kartu sejajar, dengan bar beranimasi alih-alih garis polos.
+- **Navigasi bawah Android yang sesungguhnya.** Transcribe, History dan More berpindah di tempat, sehingga bar tetap terlihat dan tiap tab menyimpan posisi scroll-nya. Aksi app bar yang duplikat dihapus.
+
+### Peningkatan
+
+- **Satu definisi tema.** Kedua aplikasi memakai `kikoeTheme()`: caret, seleksi, snackbar, tooltip, divider, input, navigation bar dan tombol mengikuti palet, bukan override ad-hoc di tiap layar.
+- **Lantai tipografi.** Tidak ada teks yang dilihat pengguna di bawah 11 px lagi.
+- **Angka tabular** untuk progres, ETA dan status antrean, sehingga angka tidak lagi menggeser lebar saat berubah.
+- **Scrollbar native** di panel desktop.
+- **Aksi utama beranimasi** yang berubah antara Transcribe dan Batal tanpa menggeser layout.
+
+### Perbaikan bug
+
+- **Membuka History di dalam tab tidak lagi memanggil setState saat build.** Itu alasan layout tab persisten sebelumnya tidak bisa diterapkan.
+
 ## v4.2.0
 
 Rilis penyempurnaan yang menutup tiga celah tersisa setelah perburuan bug.

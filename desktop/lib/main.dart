@@ -34,23 +34,12 @@ class KikoeApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: L10n.instance,
       builder: (context, _) => MaterialApp(
-      title: 'Kikoe',
-      locale: L10n.instance.flutterLocale,
-      supportedLocales: const [Locale('en'), Locale('id')],
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: kBg,
-        colorScheme: const ColorScheme.dark(
-          primary: kBrand,
-          secondary: kBrand,
-          surface: kSurface,
-          onSurface: kText,
-        ),
-        useMaterial3: true,
-        fontFamily: 'Segoe UI',
-      ),
-      home: KikoeHome(state: state ?? AppState()),
+        title: 'Kikoe',
+        locale: L10n.instance.flutterLocale,
+        supportedLocales: const [Locale('en'), Locale('id')],
+        debugShowCheckedModeBanner: false,
+        theme: kikoeTheme(),
+        home: KikoeHome(state: state ?? AppState()),
       ),
     );
   }
@@ -336,296 +325,298 @@ class _ControlPanel extends StatelessWidget {
       decoration: const BoxDecoration(
         border: Border(right: BorderSide(color: kSurface2)),
       ),
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _StepStrip(state: s),
-          const SizedBox(height: kSpaceLg),
-          _SectionLabel(tr('Model')),
-          DropdownButton<String>(
-            value: s.modelName,
-            isExpanded: true,
-            dropdownColor: kSurface,
-            items: [
-              ...kModels.map((m) => DropdownMenuItem(
-                    value: m.name,
-                    child: Text(
-                      '${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )),
-              ...s.customModels.map((m) => DropdownMenuItem(
-                    value: m.name,
-                    child: Text(
-                      '${m.name}  ·  imported',
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )),
-            ],
-            onChanged: (v) {
-              if (v != null) s.setModel(v);
-            },
-          ),
-          if (s.customModels.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            ...s.customModels.map((m) => Row(
-                  children: [
-                    Expanded(
-                      child: Text('${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
-                          style: const TextStyle(fontSize: 10, color: kDim)),
-                    ),
-                    IconButton(
-                      tooltip: tr('Delete imported model'),
-                      icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
-                      onPressed: () => s.removeCustomModel(m),
-                    ),
-                  ],
-                )),
-          ],
-          TextButton.icon(
-            onPressed: () async {
-              final result = await FilePicker.platform.pickFiles(
-                type: FileType.custom,
-                allowedExtensions: const ['bin', 'gguf'],
-              );
-              if (result == null) return;
-              final path = result.files.single.path;
-              if (path == null) return;
-              await s.importModel(path, p.basenameWithoutExtension(path));
-            },
-            icon: const Icon(Icons.file_upload_outlined, size: 16),
-            label: Text(tr('Import a model…')),
-          ),
-          SizedBox(height: 6),
-          if (!s.selectedModelCached)
-            _DownloadBlock(state: s, model: model, downloading: downloading)
-          else
-            Text(
-              model.note,
-              style: const TextStyle(fontSize: 12, color: kDim),
-            ),
-          SizedBox(height: 18),
-          _SectionLabel(tr('Language')),
-          DropdownButton<String>(
-            value: s.language,
-            isExpanded: true,
-            dropdownColor: kSurface,
-            items: AppState.languages
-                .map((l) => DropdownMenuItem(value: l, child: Text(l)))
-                .toList(),
-            onChanged: (v) {
-              if (v != null) s.setLanguage(v);
-            },
-          ),
-          SizedBox(height: 18),
-          _SectionLabel(tr('Save format')),
-          DropdownButton<String>(
-            value: s.saveFormat,
-            isExpanded: true,
-            dropdownColor: kSurface,
-            items: AppState.formats
-                .map((f) => DropdownMenuItem(value: f, child: Text(f.toUpperCase())))
-                .toList(),
-            onChanged: (v) {
-              if (v != null) s.setSaveFormat(v);
-            },
-          ),
-          SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  s.customOutDir ?? '${s.defaultOutDir} (default)',
-                  maxLines: 2,
-                  style: const TextStyle(fontSize: 12, color: kDim),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              TextButton(
-                onPressed: onPickOutDir,
-                child: Text(tr('Choose…')),
-              ),
-              if (s.customOutDir != null)
-                TextButton(
-                  onPressed: () => s.setCustomOutDir(null),
-                  child: Text(tr('Reset')),
-                ),
-            ],
-          ),
-          SizedBox(height: 18),
-          _SectionLabel(tr('Speed and quality')),
-          DropdownButton<String>(
-            value: s.speedMode,
-            isExpanded: true,
-            dropdownColor: kSurface,
-            underline: const SizedBox.shrink(),
-            items: [
-              DropdownMenuItem(value: 'fast', child: Text(tr('Fast'))),
-              DropdownMenuItem(value: 'balanced', child: Text(tr('Balanced'))),
-              DropdownMenuItem(value: 'accurate', child: Text(tr('Accurate'))),
-            ],
-            onChanged: (v) {
-              if (v != null) s.setSpeedMode(v);
-            },
-          ),
-          Text(tr('A preset sets the model and VAD. Pick any model below to override.'),
-              style: const TextStyle(fontSize: 10, color: kDim)),
-          SizedBox(height: 18),
-          _SectionLabel(tr('Threads')),
-          DropdownButton<int>(
-            value: s.nThreads,
-            isExpanded: true,
-            dropdownColor: kSurface,
-            items: [
-              DropdownMenuItem(value: 0, child: Text(tr('auto'))),
-              for (var i = 1; i <= 16; i++)
-                DropdownMenuItem(value: i, child: Text('$i')),
-            ],
-            onChanged: (v) {
-              if (v != null) s.setThreads(v);
-            },
-          ),
-          SizedBox(height: 6),
-          SwitchListTile(
-            value: s.wordTimestamps,
-            onChanged: s.setWordTimestamps,
-            title: Text(tr('Word timestamps')),
-            subtitle: Text(tr('Precise timing for every word (slower)'),
-                style: const TextStyle(fontSize: 12)),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            value: s.diarize,
-            onChanged: s.setDiarize,
-            title: Text(tr('Detect speakers')),
-            subtitle: Text(tr('Label speaker changes (experimental)'),
-                style: const TextStyle(fontSize: 12)),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            value: s.translate,
-            onChanged: s.setTranslate,
-            title: Text(tr('Translate to English')),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            value: s.useGpu,
-            onChanged: s.setUseGpu,
-            title: Text(tr('Use GPU (GPU build)')),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            value: s.useVad,
-            onChanged: s.setUseVad,
-            title: Text(tr('Filter silence (VAD)')),
-            subtitle: s.useVad && !s.vadReady
-                ? Text(tr('Silero model (0.9 MB) downloads once'), style: TextStyle(fontSize: 12))
-                : Text(tr('Skip silent regions with Silero VAD'), style: TextStyle(fontSize: 12)),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SizedBox(height: 4),
-          Text(tr('Custom vocabulary (optional)'),
-              style: TextStyle(fontSize: 10, color: kDim, letterSpacing: 0.6)),
-          const SizedBox(height: 4),
-          _PromptField(state: s),
-
-          SizedBox(height: 6),
-          if (s.promptLibrary.isNotEmpty)
+      child: Scrollbar(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _StepStrip(state: s),
+            const SizedBox(height: kSpaceLg),
+            _SectionLabel(tr('Model')),
             DropdownButton<String>(
-              value: s.activePromptName,
-              hint: Text(tr('Saved prompts')),
+              value: s.modelName,
+              isExpanded: true,
+              dropdownColor: kSurface,
+              items: [
+                ...kModels.map((m) => DropdownMenuItem(
+                      value: m.name,
+                      child: Text(
+                        '${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )),
+                ...s.customModels.map((m) => DropdownMenuItem(
+                      value: m.name,
+                      child: Text(
+                        '${m.name}  ·  imported',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )),
+              ],
+              onChanged: (v) {
+                if (v != null) s.setModel(v);
+              },
+            ),
+            if (s.customModels.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              ...s.customModels.map((m) => Row(
+                    children: [
+                      Expanded(
+                        child: Text('${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
+                            style: const TextStyle(fontSize: 11, color: kDim)),
+                      ),
+                      IconButton(
+                        tooltip: tr('Delete imported model'),
+                        icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
+                        onPressed: () => s.removeCustomModel(m),
+                      ),
+                    ],
+                  )),
+            ],
+            TextButton.icon(
+              onPressed: () async {
+                final result = await FilePicker.platform.pickFiles(
+                  type: FileType.custom,
+                  allowedExtensions: const ['bin', 'gguf'],
+                );
+                if (result == null) return;
+                final path = result.files.single.path;
+                if (path == null) return;
+                await s.importModel(path, p.basenameWithoutExtension(path));
+              },
+              icon: const Icon(Icons.file_upload_outlined, size: 16),
+              label: Text(tr('Import a model…')),
+            ),
+            SizedBox(height: 6),
+            if (!s.selectedModelCached)
+              _DownloadBlock(state: s, model: model, downloading: downloading)
+            else
+              Text(
+                model.note,
+                style: const TextStyle(fontSize: 12, color: kDim),
+              ),
+            SizedBox(height: 18),
+            _SectionLabel(tr('Language')),
+            DropdownButton<String>(
+              value: s.language,
+              isExpanded: true,
+              dropdownColor: kSurface,
+              items: AppState.languages
+                  .map((l) => DropdownMenuItem(value: l, child: Text(l)))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) s.setLanguage(v);
+              },
+            ),
+            SizedBox(height: 18),
+            _SectionLabel(tr('Save format')),
+            DropdownButton<String>(
+              value: s.saveFormat,
+              isExpanded: true,
+              dropdownColor: kSurface,
+              items: AppState.formats
+                  .map((f) => DropdownMenuItem(value: f, child: Text(f.toUpperCase())))
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) s.setSaveFormat(v);
+              },
+            ),
+            SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.customOutDir ?? '${s.defaultOutDir} (default)',
+                    maxLines: 2,
+                    style: const TextStyle(fontSize: 12, color: kDim),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                TextButton(
+                  onPressed: onPickOutDir,
+                  child: Text(tr('Choose…')),
+                ),
+                if (s.customOutDir != null)
+                  TextButton(
+                    onPressed: () => s.setCustomOutDir(null),
+                    child: Text(tr('Reset')),
+                  ),
+              ],
+            ),
+            SizedBox(height: 18),
+            _SectionLabel(tr('Speed and quality')),
+            DropdownButton<String>(
+              value: s.speedMode,
               isExpanded: true,
               dropdownColor: kSurface,
               underline: const SizedBox.shrink(),
-              items: s.promptLibrary.keys
-                  .map((k) => DropdownMenuItem(
-                        value: k,
-                        child: Text(k, overflow: TextOverflow.ellipsis),
-                      ))
-                  .toList(),
+              items: [
+                DropdownMenuItem(value: 'fast', child: Text(tr('Fast'))),
+                DropdownMenuItem(value: 'balanced', child: Text(tr('Balanced'))),
+                DropdownMenuItem(value: 'accurate', child: Text(tr('Accurate'))),
+              ],
               onChanged: (v) {
-                if (v != null) s.applyPrompt(v);
+                if (v != null) s.setSpeedMode(v);
               },
             ),
-          Row(
-            children: [
-              TextButton.icon(
-                onPressed: () async {
-                  final controller = TextEditingController();
-                  final name = await showDialog<String>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: Text(tr('Save prompt')),
-                      content: TextField(
-                        controller: controller,
-                        autofocus: true,
-                        decoration: InputDecoration(labelText: tr('Prompt name')),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(),
-                          child: Text(tr('Cancel')),
-                        ),
-                        FilledButton(
-                          onPressed: () => Navigator.of(ctx).pop(controller.text),
-                          child: Text(tr('Save')),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (name != null && name.trim().isNotEmpty) {
-                    s.savePrompt(name, s.initialPrompt);
-                  }
-                },
-                icon: const Icon(Icons.bookmark_add_outlined, size: 16),
-                label: Text(tr('Save prompt')),
-              ),
-              if (s.activePromptName != null)
-                IconButton(
-                  tooltip: tr('Delete prompt'),
-                  icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
-                  onPressed: () => s.removePrompt(s.activePromptName!),
-                ),
-            ],
-          ),
-          if (s.downloadError != null) ...[
+            Text(tr('A preset sets the model and VAD. Pick any model below to override.'),
+                style: const TextStyle(fontSize: 11, color: kDim)),
+            SizedBox(height: 18),
+            _SectionLabel(tr('Threads')),
+            DropdownButton<int>(
+              value: s.nThreads,
+              isExpanded: true,
+              dropdownColor: kSurface,
+              items: [
+                DropdownMenuItem(value: 0, child: Text(tr('auto'))),
+                for (var i = 1; i <= 16; i++)
+                  DropdownMenuItem(value: i, child: Text('$i')),
+              ],
+              onChanged: (v) {
+                if (v != null) s.setThreads(v);
+              },
+            ),
+            SizedBox(height: 6),
+            SwitchListTile(
+              value: s.wordTimestamps,
+              onChanged: s.setWordTimestamps,
+              title: Text(tr('Word timestamps')),
+              subtitle: Text(tr('Precise timing for every word (slower)'),
+                  style: const TextStyle(fontSize: 12)),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SwitchListTile(
+              value: s.diarize,
+              onChanged: s.setDiarize,
+              title: Text(tr('Detect speakers')),
+              subtitle: Text(tr('Label speaker changes (experimental)'),
+                  style: const TextStyle(fontSize: 12)),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SwitchListTile(
+              value: s.translate,
+              onChanged: s.setTranslate,
+              title: Text(tr('Translate to English')),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SwitchListTile(
+              value: s.useGpu,
+              onChanged: s.setUseGpu,
+              title: Text(tr('Use GPU (GPU build)')),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SwitchListTile(
+              value: s.useVad,
+              onChanged: s.setUseVad,
+              title: Text(tr('Filter silence (VAD)')),
+              subtitle: s.useVad && !s.vadReady
+                  ? Text(tr('Silero model (0.9 MB) downloads once'), style: TextStyle(fontSize: 12))
+                  : Text(tr('Skip silent regions with Silero VAD'), style: TextStyle(fontSize: 12)),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SizedBox(height: 4),
+            Text(tr('Custom vocabulary (optional)'),
+                style: TextStyle(fontSize: 11, color: kDim, letterSpacing: 0.6)),
             const SizedBox(height: 4),
+            _PromptField(state: s),
+
+            SizedBox(height: 6),
+            if (s.promptLibrary.isNotEmpty)
+              DropdownButton<String>(
+                value: s.activePromptName,
+                hint: Text(tr('Saved prompts')),
+                isExpanded: true,
+                dropdownColor: kSurface,
+                underline: const SizedBox.shrink(),
+                items: s.promptLibrary.keys
+                    .map((k) => DropdownMenuItem(
+                          value: k,
+                          child: Text(k, overflow: TextOverflow.ellipsis),
+                        ))
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) s.applyPrompt(v);
+                },
+              ),
             Row(
               children: [
-                const Icon(Icons.error_outline, color: kBrand, size: 16),
-                SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    s.downloadError!,
-                    style: const TextStyle(fontSize: 12, color: kBrand),
-                  ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final controller = TextEditingController();
+                    final name = await showDialog<String>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(tr('Save prompt')),
+                        content: TextField(
+                          controller: controller,
+                          autofocus: true,
+                          decoration: InputDecoration(labelText: tr('Prompt name')),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(),
+                            child: Text(tr('Cancel')),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(ctx).pop(controller.text),
+                            child: Text(tr('Save')),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (name != null && name.trim().isNotEmpty) {
+                      s.savePrompt(name, s.initialPrompt);
+                    }
+                  },
+                  icon: const Icon(Icons.bookmark_add_outlined, size: 16),
+                  label: Text(tr('Save prompt')),
                 ),
+                if (s.activePromptName != null)
+                  IconButton(
+                    tooltip: tr('Delete prompt'),
+                    icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
+                    onPressed: () => s.removePrompt(s.activePromptName!),
+                  ),
               ],
             ),
+            if (s.downloadError != null) ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.error_outline, color: kBrand, size: 16),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      s.downloadError!,
+                      style: const TextStyle(fontSize: 12, color: kBrand),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            SwitchListTile(
+              value: s.autoSave,
+              onChanged: s.setAutoSave,
+              title: Text(tr('Save automatically')),
+              subtitle: Text(tr('Write transcripts to the output folder when done'),
+                  style: TextStyle(fontSize: 12)),
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+            ),
+            SizedBox(height: 18),
+            _StartButton(state: s),
+            SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: onPickFiles,
+              icon: const Icon(Icons.file_open_outlined),
+              label: Text(tr('Add files…')),
+            ),
           ],
-          SwitchListTile(
-            value: s.autoSave,
-            onChanged: s.setAutoSave,
-            title: Text(tr('Save automatically')),
-            subtitle: Text(tr('Write transcripts to the output folder when done'),
-                style: TextStyle(fontSize: 12)),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          SizedBox(height: 18),
-          _StartButton(state: s),
-          SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: onPickFiles,
-            icon: const Icon(Icons.file_open_outlined),
-            label: Text(tr('Add files…')),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -688,7 +679,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: const TextStyle(
-          fontSize: 10,
+          fontSize: 11,
           letterSpacing: 1.4,
           color: kDim,
           fontWeight: FontWeight.w600,
@@ -788,11 +779,13 @@ class _QueuePanel extends StatelessWidget {
         decoration: const BoxDecoration(color: kBg),
         child: state.items.isEmpty
             ? _DropHint(onTap: onPickFiles)
-            : ListView.separated(
-                padding: const EdgeInsets.all(14),
-                itemCount: state.items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, i) => _ItemTile(item: state.items[i], state: state),
+            : Scrollbar(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(14),
+                  itemCount: state.items.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) => _ItemTile(item: state.items[i], state: state),
+                ),
               ),
       ),
     );
@@ -938,7 +931,12 @@ class _ItemTile extends StatelessWidget {
               ],
             ),
             SizedBox(height: 4),
-            Text(_status, style: const TextStyle(fontSize: 12, color: kDim)),
+            Text(_status,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: kDim,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                )),
             if (running) ...[
               SizedBox(height: 8),
               LinearProgressIndicator(value: item.progress > 0 ? item.progress / 100 : null, color: kBrand),

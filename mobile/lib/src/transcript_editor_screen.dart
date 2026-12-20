@@ -337,7 +337,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
                       Text(
                         '${_formatMs(seg.startMs)} → ${_formatMs(seg.endMs)}',
                         style: const TextStyle(
-                            fontSize: 10.5, color: kDim, letterSpacing: 1.1),
+                            fontSize: 11.5, color: kDim, letterSpacing: 1.1),
                       ),
                       const Spacer(),
                       IconButton(
@@ -388,7 +388,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
         ),
         child: Text(
           tr('Editing replaces the saved text; timestamps change only when shifted.'),
-          style: const TextStyle(fontSize: 10.5, color: kDim),
+          style: const TextStyle(fontSize: 11.5, color: kDim),
         ),
       ),
     );

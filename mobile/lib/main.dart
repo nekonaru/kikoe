@@ -104,22 +104,12 @@ class _KikoeAppState extends State<KikoeApp> {
     return AnimatedBuilder(
       animation: L10n.instance,
       builder: (context, _) => MaterialApp(
-      title: 'Kikoe',
-      locale: L10n.instance.flutterLocale,
-      supportedLocales: const [Locale('en'), Locale('id')],
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: kBg,
-        colorScheme: const ColorScheme.dark(
-          primary: kBrand,
-          secondary: kBrand,
-          surface: kSurface,
-          onSurface: kText,
-        ),
-        useMaterial3: true,
-      ),
-      home: KikoeHome(state: s),
+        title: 'Kikoe',
+        locale: L10n.instance.flutterLocale,
+        supportedLocales: const [Locale('en'), Locale('id')],
+        debugShowCheckedModeBanner: false,
+        theme: kikoeTheme(),
+        home: KikoeHome(state: s),
       ),
     );
   }
@@ -136,6 +126,8 @@ class KikoeHome extends StatefulWidget {
 
 class _KikoeHomeState extends State<KikoeHome> {
   AppState get state => widget.state;
+
+  int _tab = 0;
 
 
   @override
@@ -277,37 +269,19 @@ class _KikoeHomeState extends State<KikoeHome> {
                     Text(tr('Kikoe'),
                         style: TextStyle(
                             fontWeight: FontWeight.w800, fontSize: 17, color: kText, letterSpacing: 0.3)),
-                    Text(tr('聞こえ · offline'), style: TextStyle(fontSize: 10, color: kDim)),
+                    Text(tr('聞こえ · offline'), style: TextStyle(fontSize: 11, color: kDim)),
                   ],
                 ),
               ],
             ),
             actions: [
-              IconButton(
-                tooltip: tr('History'),
-                icon: const Icon(Icons.history, color: kText),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                ),
-              ),
-              IconButton(
-                tooltip: tr('FAQ'),
-                icon: const Icon(Icons.help_outline, color: kText),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FaqScreen()),
-                ),
-              ),
-              IconButton(
-                tooltip: tr('About'),
-                icon: const Icon(Icons.info_outline, color: kText),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AboutScreen()),
-                ),
-              ),
             ],
           ),
-          body: SafeArea(
-            child: ListView(
+          body: IndexedStack(
+            index: _tab,
+            children: [
+              SafeArea(
+                child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 _StepStrip(state: state),
@@ -343,24 +317,8 @@ class _KikoeHomeState extends State<KikoeHome> {
                   ),
                 ],
                 if (state.stage == JobStage.decoding || state.stage == JobStage.transcribing) ...[
-                  const SizedBox(height: 16),
-                  LinearProgressIndicator(
-                    value: state.stage == JobStage.decoding ? null : state.progress / 100,
-                    backgroundColor: kSurface2,
-                    color: kBrand,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    state.stage == JobStage.decoding
-                        ? tr('Decoding media…')
-                        : state.progress > 0
-                            ? trArgs('Transcribing… {percent}%', {'percent': '${state.progress}'}) +
-                                (state.etaMs != null
-                                    ? ' · ${tr('Estimated finish')} ${formatEtaLabel(state.etaMs!)}'
-                                    : '')
-                            : tr('Transcribing…'),
-                    style: const TextStyle(fontSize: 12, color: kDim),
-                  ),
+                  const SizedBox(height: kSpaceLg),
+                  _ProgressCard(state: state),
                 ],
                 if (state.error != null && state.stage == JobStage.failed) ...[
                   SizedBox(height: 12),
@@ -489,20 +447,14 @@ class _KikoeHomeState extends State<KikoeHome> {
                 ],
               ],
             ),
+              ),
+              const HistoryScreen(),
+              const MoreScreen(),
+            ],
           ),
           bottomNavigationBar: NavigationBar(
-            selectedIndex: 0,
-            onDestinationSelected: (i) {
-              if (i == 1) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                );
-              } else if (i == 2) {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MoreScreen()),
-                );
-              }
-            },
+            selectedIndex: _tab,
+            onDestinationSelected: (i) => setState(() => _tab = i),
             destinations: [
               NavigationDestination(
                 icon: const Icon(Icons.mic_none),
@@ -627,6 +579,76 @@ class _StepStrip extends StatelessWidget {
   }
 }
 
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final decoding = state.stage == JobStage.decoding;
+    final label = decoding
+        ? tr('Decoding media…')
+        : state.progress > 0
+            ? tr('Transcribing…')
+            : tr('Preparing…');
+    // Tabular figures keep the percentage and ETA from shifting width as
+    // they change, which otherwise makes the row jitter every update.
+    const numbers = TextStyle(
+      fontSize: 12,
+      color: kText,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+    return Container(
+      padding: const EdgeInsets.all(kSpaceLg),
+      decoration: BoxDecoration(
+        color: kSurface,
+        borderRadius: BorderRadius.circular(kRadiusLg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(label,
+                    style: const TextStyle(fontSize: 13, color: kText)),
+              ),
+              if (!decoding && state.progress > 0)
+                Text('${state.progress}%', style: numbers),
+              if (!decoding && state.etaMs != null) ...[
+                const SizedBox(width: kSpaceSm),
+                Text('· ${formatEtaLabel(state.etaMs!)}',
+                    style: numbers.copyWith(color: kDim)),
+              ],
+            ],
+          ),
+          const SizedBox(height: kSpaceMd),
+          Semantics(
+            label: decoding
+                ? tr('Decoding media…')
+                : trArgs('Transcribing… {percent}%', {'percent': '${state.progress}'}),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(
+                end: decoding ? 0 : state.progress / 100,
+              ),
+              duration: kMotion(context, kMotionEnter),
+              curve: kCurveOut,
+              builder: (context, value, _) => ClipRRect(
+                borderRadius: BorderRadius.circular(kRadiusSm),
+                child: LinearProgressIndicator(
+                  minHeight: 6,
+                  value: decoding ? null : value,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _QueueStrip extends StatelessWidget {
   const _QueueStrip({required this.state});
 
@@ -651,7 +673,7 @@ class _QueueStrip extends StatelessWidget {
             ),
           ),
           Text(tr('Finish file, tap Next'),
-              style: TextStyle(fontSize: 10, color: kDim)),
+              style: TextStyle(fontSize: 11, color: kDim)),
         ],
       ),
     );
@@ -805,7 +827,7 @@ class _ModelSection extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text('${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
-                          style: const TextStyle(fontSize: 10, color: kDim)),
+                          style: const TextStyle(fontSize: 11, color: kDim)),
                     ),
                     IconButton(
                       tooltip: tr('Delete imported model'),
@@ -932,7 +954,7 @@ class _OptionsSection extends StatelessWidget {
             },
           ),
           Text(tr('A preset sets the model and VAD. Pick any model below to override.'),
-              style: const TextStyle(fontSize: 10, color: kDim)),
+              style: const TextStyle(fontSize: 11, color: kDim)),
           SizedBox(height: 10),
           Row(
             children: [
@@ -1091,32 +1113,40 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.stage == JobStage.decoding || state.stage == JobStage.transcribing) {
-      return SizedBox(
-        height: 54,
-        child: FilledButton.icon(
-          onPressed: state.cancelCurrent,
-          style: FilledButton.styleFrom(backgroundColor: kSurface2, foregroundColor: kText),
-          icon: const Icon(Icons.stop),
-          label: Text(tr('Cancel')),
-        ),
-      );
-    }
+    final running =
+        state.stage == JobStage.decoding || state.stage == JobStage.transcribing;
     final ready = state.inputPath != null && state.selectedModelCached;
     final done = state.stage == JobStage.done;
-    return SizedBox(
-      height: 54,
-      child: FilledButton.icon(
-        onPressed: ready ? state.transcribe : null,
-        style: FilledButton.styleFrom(backgroundColor: kBrandFill, foregroundColor: Colors.white),
-        icon: const Icon(Icons.play_arrow),
-        label: Text(done
+    final label = running
+        ? tr('Cancel')
+        : done
             ? tr('Transcribe again')
             : ready
-                ? 'Transcribe'
+                ? tr('Transcribe')
                 : state.inputPath == null
                     ? tr('Pick a file first')
-                    : tr('Download the model first')),
+                    : tr('Download the model first');
+    // One control that morphs between the primary action and Cancel keeps the
+    // layout stable while a job runs.
+    return SizedBox(
+      height: 54,
+      child: AnimatedSwitcher(
+        duration: kMotion(context, kMotionEnter),
+        switchInCurve: kCurveOut,
+        switchOutCurve: kCurveOut,
+        child: SizedBox(
+          key: ValueKey(running),
+          width: double.infinity,
+          height: 54,
+          child: FilledButton.icon(
+            onPressed: running ? state.cancelCurrent : (ready ? state.transcribe : null),
+            style: running
+                ? FilledButton.styleFrom(backgroundColor: kSurface2, foregroundColor: kText)
+                : null,
+            icon: Icon(running ? Icons.stop : Icons.play_arrow),
+            label: Text(label),
+          ),
+        ),
       ),
     );
   }
