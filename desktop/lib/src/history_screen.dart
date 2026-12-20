@@ -29,7 +29,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _reload();
+    // No setState here: initState can run during the parent's build.
+    _future = HistoryStore.instance.load();
   }
 
   @override

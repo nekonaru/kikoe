@@ -5,6 +5,27 @@ All notable changes to Kikoe are documented here. The format follows
 
 ## Unreleased
 
+## v4.3.0
+
+A design polish release. Same features, clearer hierarchy, consistent states and purposeful motion.
+
+### New features
+
+- **Live progress card.** A running job shows its stage, a tabular percentage and the finish estimate in one aligned card, with an animated bar instead of a bare line.
+- **Real bottom navigation on Android.** Transcribe, History and More switch in place, so the bar stays visible and each tab keeps its scroll position. The duplicated app bar actions are gone.
+
+### Improvements
+
+- **One theme definition.** Both apps share `kikoeTheme()`: palette-driven caret, selection, snackbars, tooltips, dividers, inputs, navigation bar and buttons, instead of ad-hoc overrides at each screen.
+- **Typography floor.** Nothing user-facing is smaller than 11 px anymore.
+- **Tabular figures** for progress, ETA and queue status, so numbers stop shifting width as they change.
+- **Native scrollbars** on the desktop panels.
+- **Animated primary action** that morphs between Transcribe and Cancel without moving the layout.
+
+### Bug fixes
+
+- **Opening History inside a tab no longer calls setState during build.** That was the reason a persistent tab layout was not possible before.
+
 ## v4.2.0
 
 A completeness release that closes three gaps left after the bug hunt.

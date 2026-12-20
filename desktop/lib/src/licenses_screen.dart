@@ -128,7 +128,7 @@ copies or substantial portions of the Software.''';
                                       ),
                                       child: Text(c.license,
                                           style: const TextStyle(
-                                              fontSize: 9.5, color: kDim, letterSpacing: 0.6)),
+                                              fontSize: 11, color: kDim, letterSpacing: 0.6)),
                                     ),
                                   ],
                                 ),
@@ -208,12 +208,12 @@ class _LicenseBlock extends StatelessWidget {
                   ),
                   child: Text(badge,
                       style: const TextStyle(
-                          fontSize: 9.5, color: kBrand, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+                          fontSize: 11, color: kBrand, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(body, style: const TextStyle(fontSize: 10.5, height: 1.45, color: kDim)),
+            Text(body, style: const TextStyle(fontSize: 11.5, height: 1.45, color: kDim)),
           ],
         ),
       ),

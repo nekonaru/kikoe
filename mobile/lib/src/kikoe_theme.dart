@@ -43,6 +43,83 @@ const kMotionPage = Duration(milliseconds: 300);
 const kCurveOut = Curves.easeOutCubic;
 const kCurveInOut = Curves.easeInOutCubic;
 
+/// The app theme. One definition keeps both apps on the same tokens instead
+/// of repeating ad-hoc ThemeData overrides at each MaterialApp.
+ThemeData kikoeTheme() {
+  return ThemeData(
+    useMaterial3: true,
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: kBg,
+    colorScheme: const ColorScheme.dark(
+      primary: kBrand,
+      onPrimary: kText,
+      secondary: kBrand,
+      onSecondary: kText,
+      surface: kSurface,
+      onSurface: kText,
+      error: kDanger,
+    ),
+    // Caret and selection follow the palette instead of the platform default.
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: kBrand,
+      selectionColor: kBrandSoft,
+      selectionHandleColor: kBrand,
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: kBrand,
+      linearTrackColor: kSurface2,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: kSurface3,
+      contentTextStyle: const TextStyle(color: kText, fontSize: 13),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusMd)),
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: kSurface3,
+        borderRadius: BorderRadius.circular(kRadiusSm),
+      ),
+      textStyle: const TextStyle(color: kText, fontSize: 12),
+    ),
+    dividerTheme: const DividerThemeData(color: kSurface2, thickness: 1, space: 1),
+    inputDecorationTheme: InputDecorationTheme(
+      hintStyle: const TextStyle(color: kDim, fontSize: 12),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderSide: const BorderSide(color: kBrand),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderSide: const BorderSide(color: kSurface2),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: kSurface,
+      indicatorColor: kBrandSoft,
+      labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12)),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: kBrandFill,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusMd)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(48, 48),
+        side: const BorderSide(color: kSurface2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kRadiusMd)),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: kBrand),
+    ),
+  );
+}
+
 /// True when motion should be skipped entirely.
 bool kMotionAllowed(BuildContext context) =>
     !MediaQuery.of(context).disableAnimations;

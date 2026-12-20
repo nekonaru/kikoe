@@ -64,7 +64,7 @@ int kk_abi_version(void)
 
 const char* kk_version_string(void)
 {
-    return "4.2.0";
+    return "4.3.0";
 }
 
 int kk_gpu_enabled(void)
