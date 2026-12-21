@@ -4,11 +4,30 @@ library;
 
 import 'l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'kikoe_theme.dart';
 
-class PrivacyScreen extends StatelessWidget {
+class PrivacyScreen extends StatefulWidget {
   const PrivacyScreen({super.key});
+
+  @override
+  State<PrivacyScreen> createState() => _PrivacyScreenState();
+}
+
+class _PrivacyScreenState extends State<PrivacyScreen> {
+  // Shown without a version claim until the platform answers, so it can never
+  // display a stale hardcoded version.
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (!mounted) return;
+      setState(() => _version = info.version);
+    });
+  }
 
   static const _sections = [
     _PolicySection(
@@ -62,35 +81,38 @@ class PrivacyScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(kSpaceLg),
           children: [
             Text(
-              'Effective: v1.0.1 · applies to all Kikoe apps',
-              style: const TextStyle(fontSize: 11, color: kDim),
+              _version.isEmpty
+                  ? tr('Applies to all Kikoe apps')
+                  : trArgs('Effective: v{version} · applies to all Kikoe apps',
+                      {'version': _version}),
+              style: const TextStyle(fontSize: 12, color: kDim),
             ),
-            const SizedBox(height: 12),
-            const SectionCard(
+            const SizedBox(height: kSpaceMd),
+            SectionCard(
               child: Row(
                 children: [
-                  Icon(Icons.check_circle, color: kOk, size: 22),
-                  SizedBox(width: 12),
+                  const Icon(Icons.check_circle, color: kOk, size: 22),
+                  const SizedBox(width: kSpaceMd),
                   Expanded(
                     child: Text(
-                      'No data collection, no tracking, no account. Everything stays on your device.',
-                      style: TextStyle(fontSize: 13, height: 1.4, color: kText),
+                      tr('No data collection, no tracking, no account. Everything stays on your device.'),
+                      style: const TextStyle(fontSize: 13, height: 1.4, color: kText),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: kSpaceLg),
             for (final section in _sections) ...[
-              SectionLabel(section.title),
+              SectionLabel(tr(section.title)),
               SectionCard(
-                child: Text(section.body,
-                    style: const TextStyle(fontSize: 12.5, height: 1.5, color: kText)),
+                child: Text(tr(section.body),
+                    style: const TextStyle(fontSize: 13, height: 1.5, color: kText)),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: kSpaceMd),
             ],
           ],
         ),

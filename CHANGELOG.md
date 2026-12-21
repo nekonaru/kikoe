@@ -5,6 +5,19 @@ All notable changes to Kikoe are documented here. The format follows
 
 ## Unreleased
 
+## v4.3.1
+
+A content fix for the in-app privacy policy.
+
+### Bug fixes
+
+- **The in-app privacy policy no longer claims to be v1.0.1.** It showed a hardcoded effective version from the first release. It now reads the installed app version, or omits the version until the platform answers.
+- **The privacy policy is now localized.** Every section goes through the translation layer, so Indonesian mode shows Indonesian text instead of English.
+
+### Improvements
+
+- **Policy layout uses the shared tokens** (spacing, radius, caption size) instead of one-off values.
+
 ## v4.3.0
 
 A design polish release. Same features, clearer hierarchy, consistent states and purposeful motion.

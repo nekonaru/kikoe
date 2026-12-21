@@ -5,6 +5,19 @@ Semua perubahan penting Kikoe didokumentasikan di sini. Formatnya mengikuti
 
 ## Belum dirilis
 
+## v4.3.1
+
+Perbaikan konten kebijakan privasi di dalam aplikasi.
+
+### Perbaikan bug
+
+- **Kebijakan privasi di aplikasi tidak lagi mengaku v1.0.1.** Sebelumnya versi efektif ditulis mati dari rilis pertama. Kini yang ditampilkan adalah versi aplikasi yang terpasang, atau tanpa versi sampai platform menjawab.
+- **Kebijakan privasi kini terlokalisasi.** Setiap bagian melewati lapisan terjemahan, jadi mode Indonesia menampilkan teks Indonesia, bukan Inggris.
+
+### Peningkatan
+
+- **Layout kebijakan memakai token bersama** (spacing, radius, ukuran caption) alih-alih nilai sekali pakai.
+
 ## v4.3.0
 
 Rilis poles desain. Fitur sama, hierarki lebih jelas, state konsisten dan gerak yang bermakna.
