@@ -69,6 +69,7 @@ class L10n extends ChangeNotifier {
     'Open release': 'Buka rilis',
     'Open source licenses': 'Lisensi open source',
     'Or share a file to Kikoe from any app.\nFree, unlimited, 100% offline.': 'Atau bagikan berkas ke Kikoe dari aplikasi lain.\nGratis, tanpa batas, 100% offline.',
+    'Browse files': 'Jelajahi berkas',
     'Pick an audio or video file': 'Pilih berkas audio atau video',
     'Privacy policy': 'Kebijakan privasi',
     'Recent transcriptions': 'Transkripsi terakhir',

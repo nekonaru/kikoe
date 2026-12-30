@@ -93,7 +93,7 @@ class _ReviewScreenState extends State<ReviewScreen> with TickerProviderStateMix
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(widget.title, overflow: TextOverflow.ellipsis),
         bottom: TabBar(
           controller: _tabs,

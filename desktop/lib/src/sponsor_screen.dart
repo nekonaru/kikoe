@@ -54,7 +54,7 @@ class SponsorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(tr('Sponsor Kikoe')),
       ),
       body: SafeArea(

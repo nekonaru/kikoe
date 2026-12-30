@@ -71,7 +71,7 @@ copies or substantial portions of the Software.''';
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(tr('Open source licenses')),
       ),
       body: SafeArea(
