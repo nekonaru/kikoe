@@ -50,7 +50,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(tr('Recent transcriptions')),
         actions: [
           IconButton(
@@ -234,7 +234,7 @@ class _HistoryViewerState extends State<HistoryViewer> {
     final entry = widget.entry;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(entry.fileName, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(

@@ -5,6 +5,23 @@ All notable changes to Kikoe are documented here. The format follows
 
 ## Unreleased
 
+## v4.4.0
+
+A full visual redesign around a living waveform, the sound mark in the Kikoe logo. Same engine, same workflows, a fresh surface.
+
+### New features
+
+- **Living waveform.** Pick cards, the desktop drop zone and running jobs show an animated waveform. While transcribing, it fills left to right in the brand gradient, so progress reads as sound being written.
+- **Gradient primary action.** Transcribe and Browse use a coral to amber gradient with a soft warm shadow. The disabled state stays quiet instead of showing a dead gradient.
+
+### Improvements
+
+- **Warm studio palette.** Deep warm-ink surfaces with hairline borders instead of shadows, pill buttons, chips and dialogs, and one shared typography scale in both apps.
+- **Connected step strip.** Completed steps show a check, the current step a gradient disc, and upcoming steps a quiet outline, linked by one line.
+- **Staggered entrances.** Sections rise and fade in on first load, and `MotionBox` now rises as it fades. Reduced motion still skips animation entirely.
+- **Native-feeling controls.** Switches, navigation bar, segmented buttons, scrollbars and snackbars all draw from the shared tokens instead of platform defaults.
+- **Offline pill and About motif.** The desktop header carries a status pill with the offline promise, and About shows the waveform under the icon.
+
 ## v4.3.1
 
 A content fix for the in-app privacy policy.

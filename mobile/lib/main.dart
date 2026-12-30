@@ -129,12 +129,13 @@ class _KikoeHomeState extends State<KikoeHome> {
 
   int _tab = 0;
 
-
   @override
   void initState() {
     super.initState();
     state.addListener(_onStateChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _requestStorageNotice());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _requestStorageNotice(),
+    );
   }
 
   bool _noticeRequested = false;
@@ -163,10 +164,15 @@ class _KikoeHomeState extends State<KikoeHome> {
     final stage = state.stage;
     if (stage == JobStage.done && _lastStage != stage) {
       // ignore: deprecated_member_use
-      SemanticsService.announce(tr('Transcription finished'), TextDirection.ltr);
+      SemanticsService.announce(
+        tr('Transcription finished'),
+        TextDirection.ltr,
+      );
     }
     _lastStage = stage;
-    if (!_noticeRequested && !state.storageNoticeShown && state.legacyStorageState >= 0) {
+    if (!_noticeRequested &&
+        !state.storageNoticeShown &&
+        state.legacyStorageState >= 0) {
       _requestStorageNotice();
     }
     final loc = state.savedLocation.isEmpty ? null : state.savedLocation;
@@ -205,8 +211,12 @@ class _KikoeHomeState extends State<KikoeHome> {
           icon: const Icon(Icons.folder_open, color: kBrand),
           title: Text(tr('Save transcripts to Downloads')),
           content: Text(
-            tr('Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ') +
-                tr('On this Android version, that needs the storage permission. ') +
+            tr(
+                  'Kikoe saves your transcripts into Downloads/kikoe so they are easy to find. ',
+                ) +
+                tr(
+                  'On this Android version, that needs the storage permission. ',
+                ) +
                 tr('Your audio files never leave the device either way.'),
           ),
           actions: [
@@ -233,8 +243,20 @@ class _KikoeHomeState extends State<KikoeHome> {
       type: FileType.custom,
       allowMultiple: true,
       allowedExtensions: const [
-        'wav', 'mp3', 'm4a', 'flac', 'ogg', 'aac', 'wma', 'opus',
-        'mp4', 'mkv', 'mov', 'webm', 'avi', '3gp',
+        'wav',
+        'mp3',
+        'm4a',
+        'flac',
+        'ogg',
+        'aac',
+        'wma',
+        'opus',
+        'mp4',
+        'mkv',
+        'mov',
+        'webm',
+        'avi',
+        '3gp',
       ],
     );
     if (result == null) return;
@@ -254,7 +276,7 @@ class _KikoeHomeState extends State<KikoeHome> {
       builder: (context, _) {
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: kSurface,
+            shape: const Border(bottom: BorderSide(color: kHairline)),
             titleSpacing: 12,
             title: Row(
               children: [
@@ -266,187 +288,255 @@ class _KikoeHomeState extends State<KikoeHome> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tr('Kikoe'),
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800, fontSize: 17, color: kText, letterSpacing: 0.3)),
-                    Text(tr('聞こえ · offline'), style: TextStyle(fontSize: 11, color: kDim)),
+                    Text(
+                      tr('Kikoe'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 17,
+                        color: kText,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    Text(
+                      tr('聞こえ · offline'),
+                      style: TextStyle(fontSize: 11, color: kDim),
+                    ),
                   ],
                 ),
               ],
             ),
-            actions: [
-            ],
+            actions: [],
           ),
           body: IndexedStack(
             index: _tab,
             children: [
               SafeArea(
                 child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              children: [
-                _StepStrip(state: state),
-                const SizedBox(height: kSpaceLg),
-                if (state.inputPath == null)
-                  _PickCard(onTap: _pickFile)
-                else
-                  _FileCard(state: state, onChange: _pickFile),
-                if (state.queue.length > 1) ...[
-                  const SizedBox(height: 10),
-                  _QueueStrip(state: state),
-                ],
-                const SizedBox(height: 14),
-                _ModelSection(state: state),
-                const SizedBox(height: 14),
-                _OptionsSection(state: state),
-                const SizedBox(height: 16),
-                _ActionButton(state: state),
-                if (state.stage == JobStage.done && state.hasNextInQueue) ...[
-                  SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      onPressed: () {
-                        state.advanceQueue();
-                        if (state.selectedModelCached) {
-                          state.transcribe();
-                        }
-                      },
-                      icon: const Icon(Icons.skip_next),
-                      label: Text(trArgs('Next: {file}', {'file': p.basename(state.queue[state.queueIndex + 1])})),
-                    ),
-                  ),
-                ],
-                if (state.stage == JobStage.decoding || state.stage == JobStage.transcribing) ...[
-                  const SizedBox(height: kSpaceLg),
-                  _ProgressCard(state: state),
-                ],
-                if (state.error != null && state.stage == JobStage.failed) ...[
-                  SizedBox(height: 12),
-                  _ErrorCard(message: state.error!),
-                ],
-                if (state.segments.isNotEmpty) ...[
-                  SizedBox(height: 18),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SectionLabel(tr('Transcript')),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  children: [
+                    RiseIn(index: 0, child: _StepStrip(state: state)),
+                    const SizedBox(height: kSpaceLg),
+                    if (state.inputPath == null)
+                      RiseIn(index: 1, child: _PickCard(onTap: _pickFile))
+                    else
+                      RiseIn(
+                        index: 1,
+                        child: _FileCard(state: state, onChange: _pickFile),
+                      ),
+                    if (state.queue.length > 1) ...[
+                      const SizedBox(height: 10),
+                      _QueueStrip(state: state),
+                    ],
+                    const SizedBox(height: 14),
+                    RiseIn(index: 2, child: _ModelSection(state: state)),
+                    const SizedBox(height: 14),
+                    RiseIn(index: 3, child: _OptionsSection(state: state)),
+                    const SizedBox(height: 16),
+                    RiseIn(index: 4, child: _ActionButton(state: state)),
+                    if (state.stage == JobStage.done &&
+                        state.hasNextInQueue) ...[
+                      SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () {
+                            state.advanceQueue();
+                            if (state.selectedModelCached) {
+                              state.transcribe();
+                            }
+                          },
+                          icon: const Icon(Icons.skip_next),
+                          label: Text(
+                            trArgs('Next: {file}', {
+                              'file': p.basename(
+                                state.queue[state.queueIndex + 1],
+                              ),
+                            }),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (state.stage == JobStage.decoding ||
+                        state.stage == JobStage.transcribing) ...[
+                      const SizedBox(height: kSpaceLg),
+                      _ProgressCard(state: state),
+                    ],
+                    if (state.error != null &&
+                        state.stage == JobStage.failed) ...[
+                      SizedBox(height: 12),
+                      _ErrorCard(message: state.error!),
+                    ],
+                    if (state.segments.isNotEmpty) ...[
+                      SizedBox(height: 18),
                       Row(
-                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          IconButton(
-                            tooltip: tr('Review transcript'),
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => ReviewScreen(
-                                    title: p.basename(state.inputPath ?? 'file'),
-                                    segments: state.segments
-                                        .map((s) => ReviewSegment(
-                                              s.startMs,
-                                              s.endMs,
-                                              s.text,
-                                              confidence: s.confidence,
-                                              speaker: s.speaker,
-                                              words: s.words
-                                                  .map((w) => ReviewWord(
-                                                        w.startMs, w.endMs, w.text))
-                                                  .toList(),
-                                            ))
-                                        .toList(),
-                                  ),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.fact_check_outlined,
-                                color: kDim, size: 20),
-                          ),
-                          IconButton(
-                            tooltip: tr('Edit transcript'),
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => TranscriptEditorScreen(
-                                    segments: state.segments
-                                        .map((s) => SegmentEntry(s.startMs, s.endMs, s.text))
-                                        .toList(),
-                                    onSave: (entries) {
-                                      state.replaceSegments(
-                                        entries
-                                            .map((e) => Segment(e.startMs, e.endMs, e.text.trim()))
+                          SectionLabel(tr('Transcript')),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: tr('Review transcript'),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ReviewScreen(
+                                        title: p.basename(
+                                          state.inputPath ?? 'file',
+                                        ),
+                                        segments: state.segments
+                                            .map(
+                                              (s) => ReviewSegment(
+                                                s.startMs,
+                                                s.endMs,
+                                                s.text,
+                                                confidence: s.confidence,
+                                                speaker: s.speaker,
+                                                words: s.words
+                                                    .map(
+                                                      (w) => ReviewWord(
+                                                        w.startMs,
+                                                        w.endMs,
+                                                        w.text,
+                                                      ),
+                                                    )
+                                                    .toList(),
+                                              ),
+                                            )
                                             .toList(),
-                                      );
-                                    },
-                                  ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.fact_check_outlined,
+                                  color: kDim,
+                                  size: 20,
                                 ),
-                              );
-                            },
-                            icon: const Icon(Icons.edit_outlined, color: kDim, size: 20),
-                          ),
-                          IconButton(
-                            tooltip: tr('Copy transcript'),
-                            onPressed: () {
-                              Clipboard.setData(
-                                ClipboardData(
-                                  text: state.segments.map((s) => s.text.trim()).where((t) => t.isNotEmpty).join('\n'),
+                              ),
+                              IconButton(
+                                tooltip: tr('Edit transcript'),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => TranscriptEditorScreen(
+                                        segments: state.segments
+                                            .map(
+                                              (s) => SegmentEntry(
+                                                s.startMs,
+                                                s.endMs,
+                                                s.text,
+                                              ),
+                                            )
+                                            .toList(),
+                                        onSave: (entries) {
+                                          state.replaceSegments(
+                                            entries
+                                                .map(
+                                                  (e) => Segment(
+                                                    e.startMs,
+                                                    e.endMs,
+                                                    e.text.trim(),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  color: kDim,
+                                  size: 20,
                                 ),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(tr('Transcript copied to clipboard')),
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: Duration(seconds: 2),
+                              ),
+                              IconButton(
+                                tooltip: tr('Copy transcript'),
+                                onPressed: () {
+                                  Clipboard.setData(
+                                    ClipboardData(
+                                      text: state.segments
+                                          .map((s) => s.text.trim())
+                                          .where((t) => t.isNotEmpty)
+                                          .join('\n'),
+                                    ),
+                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        tr('Transcript copied to clipboard'),
+                                      ),
+                                      behavior: SnackBarBehavior.floating,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(
+                                  Icons.content_copy,
+                                  color: kDim,
+                                  size: 20,
                                 ),
-                              );
-                            },
-                            icon: const Icon(Icons.content_copy, color: kDim, size: 20),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                  MotionBox(
-                    id: state.segments.length,
-                    child: SectionCard(
-                      child: SelectableText(
-                        state.segments.map((s) => s.text).join(),
-                        style: const TextStyle(fontSize: 14, color: kText, height: 1.5),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Text(
-                    '${_wordCount(state.segments)} words · ${_durationLabel(state.segments)} · ${state.segments.length} segments',
-                    style: const TextStyle(fontSize: 12, color: kDim),
-                  ),
-                  SizedBox(height: 12),
-                  SectionLabel(tr('Save or share')),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final f in AppState.formats)
-                        FilledButton.tonalIcon(
-                          onPressed: () => state.saveTranscription(f, (_) {}),
-                          icon: const Icon(Icons.save_alt, size: 18),
-                          label: Text(f.toUpperCase()),
+                      MotionBox(
+                        id: state.segments.length,
+                        child: SectionCard(
+                          child: SelectableText(
+                            state.segments.map((s) => s.text).join(),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: kText,
+                              height: 1.5,
+                            ),
+                          ),
                         ),
-                      OutlinedButton.icon(
-                        onPressed: () => state.shareTranscription('txt', (path) async {
-                          await SharePlus.instance.share(
-                            ShareParams(files: [XFile(path)], text: tr('Kikoe transcript')),
-                          );
-                        }),
-                        icon: const Icon(Icons.share, size: 18),
-                        label: Text(tr('Share')),
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        '${_wordCount(state.segments)} words · ${_durationLabel(state.segments)} · ${state.segments.length} segments',
+                        style: const TextStyle(fontSize: 12, color: kDim),
+                      ),
+                      SizedBox(height: 12),
+                      SectionLabel(tr('Save or share')),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final f in AppState.formats)
+                            FilledButton.tonalIcon(
+                              onPressed: () =>
+                                  state.saveTranscription(f, (_) {}),
+                              icon: const Icon(Icons.save_alt, size: 18),
+                              label: Text(f.toUpperCase()),
+                            ),
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                state.shareTranscription('txt', (path) async {
+                                  await SharePlus.instance.share(
+                                    ShareParams(
+                                      files: [XFile(path)],
+                                      text: tr('Kikoe transcript'),
+                                    ),
+                                  );
+                                }),
+                            icon: const Icon(Icons.share, size: 18),
+                            label: Text(tr('Share')),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        tr('Saves into Downloads/kikoe'),
+                        style: TextStyle(fontSize: 12, color: kDim),
                       ),
                     ],
-                  ),
-                  SizedBox(height: 8),
-                  Text(tr('Saves into Downloads/kikoe'),
-                      style: TextStyle(fontSize: 12, color: kDim)),
-                ],
-              ],
-            ),
+                  ],
+                ),
               ),
               const HistoryScreen(),
               const MoreScreen(),
@@ -483,44 +573,44 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(backgroundColor: kSurface, title: Text(tr('More'))),
+      appBar: AppBar(
+        shape: const Border(bottom: BorderSide(color: kHairline)),
+        title: Text(tr('More')),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(kSpaceLg),
         children: [
           LinkTile(
             icon: Icons.help_outline,
             title: tr('FAQ'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FaqScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const FaqScreen())),
           ),
           LinkTile(
             icon: Icons.info_outline,
             title: tr('About'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AboutScreen()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const AboutScreen())),
           ),
           LinkTile(
             icon: Icons.volunteer_activism,
             title: tr('Sponsor'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SponsorScreen()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SponsorScreen())),
           ),
           LinkTile(
             icon: Icons.privacy_tip_outlined,
             title: tr('Privacy policy'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const PrivacyScreen()),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const PrivacyScreen())),
           ),
           LinkTile(
             icon: Icons.gavel_outlined,
             title: tr('Licenses'),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const LicensesScreen()),
-            ),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const LicensesScreen())),
           ),
         ],
       ),
@@ -542,39 +632,11 @@ class _StepStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labels = [tr('Choose file'), tr('Settings'), tr('Result')];
-    return Semantics(
-      label: '${tr('Step')} ${_current + 1} ${tr('of')} 3: ${labels[_current]}',
-      child: Row(
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            Expanded(
-              child: Column(
-                children: [
-                  Container(
-                    width: 26,
-                    height: 26,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i <= _current ? kBrandFill : kSurface2,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text('${i + 1}',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w800, color: kText)),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(labels[i],
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: i == _current ? kText : kDim,
-                          fontWeight:
-                              i == _current ? FontWeight.w700 : FontWeight.w400)),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
+    return KikoeStepStrip(
+      current: _current,
+      labels: labels,
+      semanticsLabel:
+          '${tr('Step')} ${_current + 1} ${tr('of')} ${labels.length}: ${labels[_current]}',
     );
   }
 }
@@ -590,8 +652,8 @@ class _ProgressCard extends StatelessWidget {
     final label = decoding
         ? tr('Decoding media…')
         : state.progress > 0
-            ? tr('Transcribing…')
-            : tr('Preparing…');
+        ? tr('Transcribing…')
+        : tr('Preparing…');
     // Tabular figures keep the percentage and ETA from shifting width as
     // they change, which otherwise makes the row jitter every update.
     const numbers = TextStyle(
@@ -604,6 +666,7 @@ class _ProgressCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: kSurface,
         borderRadius: BorderRadius.circular(kRadiusLg),
+        border: Border.all(color: kBrand.withValues(alpha: 0.45)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -611,15 +674,19 @@ class _ProgressCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(label,
-                    style: const TextStyle(fontSize: 13, color: kText)),
+                child: Text(
+                  label,
+                  style: const TextStyle(fontSize: 13, color: kText),
+                ),
               ),
               if (!decoding && state.progress > 0)
                 Text('${state.progress}%', style: numbers),
               if (!decoding && state.etaMs != null) ...[
                 const SizedBox(width: kSpaceSm),
-                Text('· ${formatEtaLabel(state.etaMs!)}',
-                    style: numbers.copyWith(color: kDim)),
+                Text(
+                  '· ${formatEtaLabel(state.etaMs!)}',
+                  style: numbers.copyWith(color: kDim),
+                ),
               ],
             ],
           ),
@@ -627,19 +694,19 @@ class _ProgressCard extends StatelessWidget {
           Semantics(
             label: decoding
                 ? tr('Decoding media…')
-                : trArgs('Transcribing… {percent}%', {'percent': '${state.progress}'}),
+                : trArgs('Transcribing… {percent}%', {
+                    'percent': '${state.progress}',
+                  }),
             child: TweenAnimationBuilder<double>(
-              tween: Tween(
-                end: decoding ? 0 : state.progress / 100,
-              ),
+              tween: Tween(end: decoding ? 0 : state.progress / 100),
               duration: kMotion(context, kMotionEnter),
               curve: kCurveOut,
-              builder: (context, value, _) => ClipRRect(
-                borderRadius: BorderRadius.circular(kRadiusSm),
-                child: LinearProgressIndicator(
-                  minHeight: 6,
-                  value: decoding ? null : value,
-                ),
+              builder: (context, value, _) => WaveformBars(
+                bars: 32,
+                height: 40,
+                barWidth: 4,
+                playing: true,
+                progress: decoding ? null : value,
               ),
             ),
           ),
@@ -669,11 +736,17 @@ class _QueueStrip extends StatelessWidget {
           Expanded(
             child: Text(
               '${state.queue.length} files queued · #${state.queueIndex + 1}',
-              style: const TextStyle(fontSize: 12, color: kText, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                fontSize: 12,
+                color: kText,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
-          Text(tr('Finish file, tap Next'),
-              style: TextStyle(fontSize: 11, color: kDim)),
+          Text(
+            tr('Finish file, tap Next'),
+            style: TextStyle(fontSize: 11, color: kDim),
+          ),
         ],
       ),
     );
@@ -689,36 +762,73 @@ class _PickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: kSurface,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(kRadiusXl),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(kRadiusXl),
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const RadialGradient(
-              center: Alignment(0, -0.9),
-              radius: 1.4,
-              colors: [kBrandSoft, Colors.transparent],
-            ),
+            borderRadius: BorderRadius.circular(kRadiusXl),
+            border: Border.all(color: kHairline),
+            gradient: kGlowGradient,
           ),
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 34, horizontal: 20),
+            padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 42,
-                  backgroundColor: kSurface2,
-                  child: Icon(Icons.audio_file, size: 42, color: kBrand),
-                ),
-                SizedBox(height: 16),
-                Text(tr('Pick an audio or video file'),
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: kText)),
-                SizedBox(height: 8),
+                const WaveformBars(bars: 24, height: 52, barWidth: 5),
+                const SizedBox(height: kSpaceLg),
                 Text(
-                  tr('Or share a file to Kikoe from any app.\nFree, unlimited, 100% offline.'),
+                  tr('Pick an audio or video file'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: kDim, height: 1.45),
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: kText,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: kSpaceSm),
+                Text(
+                  tr(
+                    'Or share a file to Kikoe from any app.\nFree, unlimited, 100% offline.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: kDim,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: kSpaceLg),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kSpaceLg,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    gradient: kBrandGradient,
+                    borderRadius: BorderRadius.circular(kRadiusPill),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.upload_file,
+                        size: 18,
+                        color: kOnBrand,
+                      ),
+                      const SizedBox(width: kSpaceSm),
+                      Text(
+                        tr('Browse files'),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: kOnBrand,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -745,8 +855,16 @@ class _FileCard extends StatelessWidget {
     } catch (_) {
       sizeKb = null;
     }
-    final isAudio = const ['.wav', '.mp3', '.m4a', '.flac', '.ogg', '.aac', '.wma', '.opus']
-        .any((e) => path.toLowerCase().endsWith(e));
+    final isAudio = const [
+      '.wav',
+      '.mp3',
+      '.m4a',
+      '.flac',
+      '.ogg',
+      '.aac',
+      '.wma',
+      '.opus',
+    ].any((e) => path.toLowerCase().endsWith(e));
     return SectionCard(
       child: Row(
         children: [
@@ -754,20 +872,30 @@ class _FileCard extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: kSurface2,
-              borderRadius: BorderRadius.circular(14),
+              color: kBrandSoft,
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(isAudio ? Icons.audiotrack : Icons.movie, color: kBrand, size: 26),
+            child: Icon(
+              isAudio ? Icons.audiotrack : Icons.movie,
+              color: kBrand,
+              size: 26,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: kText, fontWeight: FontWeight.w700, fontSize: 14)),
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: kText,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
                 if (sizeKb != null)
                   Text(
                     (sizeKb / 1024) >= 1024
@@ -806,16 +934,24 @@ class _ModelSection extends StatelessWidget {
             dropdownColor: kSurface,
             underline: const SizedBox.shrink(),
             items: [
-              ...kMobileModels.map((m) => DropdownMenuItem(
-                    value: m.name,
-                    child: Text('${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
-                        overflow: TextOverflow.ellipsis),
-                  )),
-              ...state.customModels.map((m) => DropdownMenuItem(
-                    value: m.name,
-                    child: Text('${m.name}  ·  imported',
-                        overflow: TextOverflow.ellipsis),
-                  )),
+              ...kMobileModels.map(
+                (m) => DropdownMenuItem(
+                  value: m.name,
+                  child: Text(
+                    '${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              ...state.customModels.map(
+                (m) => DropdownMenuItem(
+                  value: m.name,
+                  child: Text(
+                    '${m.name}  ·  imported',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ],
             onChanged: (v) {
               if (v != null) state.setModel(v);
@@ -823,19 +959,27 @@ class _ModelSection extends StatelessWidget {
           ),
           if (state.customModels.isNotEmpty) ...[
             SizedBox(height: 4),
-            ...state.customModels.map((m) => Row(
-                  children: [
-                    Expanded(
-                      child: Text('${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
-                          style: const TextStyle(fontSize: 11, color: kDim)),
+            ...state.customModels.map(
+              (m) => Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
+                      style: const TextStyle(fontSize: 11, color: kDim),
                     ),
-                    IconButton(
-                      tooltip: tr('Delete imported model'),
-                      icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
-                      onPressed: () => state.removeCustomModel(m),
+                  ),
+                  IconButton(
+                    tooltip: tr('Delete imported model'),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: kDim,
                     ),
-                  ],
-                )),
+                    onPressed: () => state.removeCustomModel(m),
+                  ),
+                ],
+              ),
+            ),
           ],
           TextButton.icon(
             onPressed: () async {
@@ -852,11 +996,19 @@ class _ModelSection extends StatelessWidget {
           ),
           SizedBox(height: 10),
           if (percent != null) ...[
-            Text(trArgs('Downloading {model}… {percent}%', {'model': model.name, 'percent': '$percent'}),
-                style: const TextStyle(fontSize: 12, color: kText)),
+            Text(
+              trArgs('Downloading {model}… {percent}%', {
+                'model': model.name,
+                'percent': '$percent',
+              }),
+              style: const TextStyle(fontSize: 12, color: kText),
+            ),
             SizedBox(height: 8),
             LinearProgressIndicator(
-                value: percent / 100, backgroundColor: kSurface2, color: kBrand),
+              value: percent / 100,
+              backgroundColor: kSurface2,
+              color: kBrand,
+            ),
           ] else if (!cached) ...[
             Text(
               'One-time download, then fully offline. ${model.sizeMb.toStringAsFixed(0)} MB.',
@@ -870,11 +1022,16 @@ class _ModelSection extends StatelessWidget {
             ),
             if (state.downloadError != null) ...[
               SizedBox(height: 8),
-              Text(state.downloadError!, style: const TextStyle(fontSize: 12, color: kBrand)),
+              Text(
+                state.downloadError!,
+                style: const TextStyle(fontSize: 12, color: kBrand),
+              ),
             ],
           ] else
-            Text(trArgs('{note} · cached, works offline', {'note': model.note}),
-                style: const TextStyle(fontSize: 12, color: kDim)),
+            Text(
+              trArgs('{note} · cached, works offline', {'note': model.note}),
+              style: const TextStyle(fontSize: 12, color: kDim),
+            ),
         ],
       ),
     );
@@ -953,8 +1110,12 @@ class _OptionsSection extends StatelessWidget {
               if (v != null) state.setSpeedMode(v);
             },
           ),
-          Text(tr('A preset sets the model and VAD. Pick any model below to override.'),
-              style: const TextStyle(fontSize: 11, color: kDim)),
+          Text(
+            tr(
+              'A preset sets the model and VAD. Pick any model below to override.',
+            ),
+            style: const TextStyle(fontSize: 11, color: kDim),
+          ),
           SizedBox(height: 10),
           Row(
             children: [
@@ -988,10 +1149,14 @@ class _OptionsSection extends StatelessWidget {
             onChanged: state.setUseVad,
             title: Text(tr('Filter silence (VAD)')),
             subtitle: state.useVad && !state.vadReady
-                ? Text(tr('Silero model (0.9 MB) downloads once'),
-                    style: TextStyle(fontSize: 12))
-                : Text(tr('Skip silent regions with Silero VAD'),
-                    style: TextStyle(fontSize: 12)),
+                ? Text(
+                    tr('Silero model (0.9 MB) downloads once'),
+                    style: TextStyle(fontSize: 12),
+                  )
+                : Text(
+                    tr('Skip silent regions with Silero VAD'),
+                    style: TextStyle(fontSize: 12),
+                  ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -1000,8 +1165,10 @@ class _OptionsSection extends StatelessWidget {
             value: state.wordTimestamps,
             onChanged: state.setWordTimestamps,
             title: Text(tr('Word timestamps')),
-            subtitle: Text(tr('Precise timing for every word (slower)'),
-                style: const TextStyle(fontSize: 12)),
+            subtitle: Text(
+              tr('Precise timing for every word (slower)'),
+              style: const TextStyle(fontSize: 12),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -1009,8 +1176,10 @@ class _OptionsSection extends StatelessWidget {
             value: state.diarize,
             onChanged: state.setDiarize,
             title: Text(tr('Detect speakers')),
-            subtitle: Text(tr('Label speaker changes (experimental)'),
-                style: const TextStyle(fontSize: 12)),
+            subtitle: Text(
+              tr('Label speaker changes (experimental)'),
+              style: const TextStyle(fontSize: 12),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -1018,8 +1187,10 @@ class _OptionsSection extends StatelessWidget {
             value: state.autoSave,
             onChanged: state.setAutoSave,
             title: Text(tr('Save automatically')),
-            subtitle: Text(tr('SRT goes to Downloads/kikoe when done'),
-                style: TextStyle(fontSize: 12)),
+            subtitle: Text(
+              tr('SRT goes to Downloads/kikoe when done'),
+              style: TextStyle(fontSize: 12),
+            ),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -1034,10 +1205,12 @@ class _OptionsSection extends StatelessWidget {
               dropdownColor: kSurface,
               underline: const SizedBox.shrink(),
               items: state.promptLibrary.keys
-                  .map((k) => DropdownMenuItem(
-                        value: k,
-                        child: Text(k, overflow: TextOverflow.ellipsis),
-                      ))
+                  .map(
+                    (k) => DropdownMenuItem(
+                      value: k,
+                      child: Text(k, overflow: TextOverflow.ellipsis),
+                    ),
+                  )
                   .toList(),
               onChanged: (v) {
                 if (v != null) state.applyPrompt(v);
@@ -1055,7 +1228,9 @@ class _OptionsSection extends StatelessWidget {
                       content: TextField(
                         controller: controller,
                         autofocus: true,
-                        decoration: InputDecoration(labelText: tr('Prompt name')),
+                        decoration: InputDecoration(
+                          labelText: tr('Prompt name'),
+                        ),
                       ),
                       actions: [
                         TextButton(
@@ -1063,7 +1238,8 @@ class _OptionsSection extends StatelessWidget {
                           child: Text(tr('Cancel')),
                         ),
                         FilledButton(
-                          onPressed: () => Navigator.of(ctx).pop(controller.text),
+                          onPressed: () =>
+                              Navigator.of(ctx).pop(controller.text),
                           child: Text(tr('Save')),
                         ),
                       ],
@@ -1093,7 +1269,9 @@ class _OptionsSection extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      trArgs('Downloading Silero VAD model… {percent}%', {'percent': '${state.downloadPercentOf('vad-silero')}'}),
+                      trArgs('Downloading Silero VAD model… {percent}%', {
+                        'percent': '${state.downloadPercentOf('vad-silero')}',
+                      }),
                       style: const TextStyle(fontSize: 12, color: kDim),
                     ),
                   ),
@@ -1114,39 +1292,51 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final running =
-        state.stage == JobStage.decoding || state.stage == JobStage.transcribing;
+        state.stage == JobStage.decoding ||
+        state.stage == JobStage.transcribing;
     final ready = state.inputPath != null && state.selectedModelCached;
     final done = state.stage == JobStage.done;
     final label = running
         ? tr('Cancel')
         : done
-            ? tr('Transcribe again')
-            : ready
-                ? tr('Transcribe')
-                : state.inputPath == null
-                    ? tr('Pick a file first')
-                    : tr('Download the model first');
+        ? tr('Transcribe again')
+        : ready
+        ? tr('Transcribe')
+        : state.inputPath == null
+        ? tr('Pick a file first')
+        : tr('Download the model first');
     // One control that morphs between the primary action and Cancel keeps the
     // layout stable while a job runs.
     return SizedBox(
-      height: 54,
+      height: 56,
       child: AnimatedSwitcher(
         duration: kMotion(context, kMotionEnter),
         switchInCurve: kCurveOut,
         switchOutCurve: kCurveOut,
-        child: SizedBox(
-          key: ValueKey(running),
-          width: double.infinity,
-          height: 54,
-          child: FilledButton.icon(
-            onPressed: running ? state.cancelCurrent : (ready ? state.transcribe : null),
-            style: running
-                ? FilledButton.styleFrom(backgroundColor: kSurface2, foregroundColor: kText)
-                : null,
-            icon: Icon(running ? Icons.stop : Icons.play_arrow),
-            label: Text(label),
-          ),
-        ),
+        child: running
+            ? SizedBox(
+                key: const ValueKey('cancel'),
+                width: double.infinity,
+                height: 56,
+                child: FilledButton.icon(
+                  onPressed: state.cancelCurrent,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: kSurface2,
+                    foregroundColor: kText,
+                  ),
+                  icon: const Icon(Icons.stop),
+                  label: Text(label),
+                ),
+              )
+            : SizedBox(
+                key: const ValueKey('start'),
+                width: double.infinity,
+                child: BrandGradientButton(
+                  label: label,
+                  icon: Icons.play_arrow,
+                  onPressed: ready ? state.transcribe : null,
+                ),
+              ),
       ),
     );
   }
@@ -1168,7 +1358,12 @@ class _ErrorCard extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, color: kBrand),
             const SizedBox(width: 10),
-            Expanded(child: Text(message, style: const TextStyle(fontSize: 12, color: kText))),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(fontSize: 12, color: kText),
+              ),
+            ),
           ],
         ),
       ),

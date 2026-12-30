@@ -270,7 +270,7 @@ class _TranscriptEditorScreenState extends State<TranscriptEditorScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(tr('Edit transcript')),
         actions: [
           IconButton(

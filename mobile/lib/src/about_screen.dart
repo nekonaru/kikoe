@@ -61,7 +61,7 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: kSurface,
+        shape: const Border(bottom: BorderSide(color: kHairline)),
         title: Text(tr('About')),
       ),
       body: SafeArea(
@@ -70,16 +70,32 @@ class _AboutScreenState extends State<AboutScreen> {
           children: [
             SizedBox(height: 6),
             Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.asset('assets/icon.png', width: 88, height: 88),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: kBrandFill.withValues(alpha: 0.4),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset('assets/icon.png', width: 88, height: 88),
+                ),
               ),
             ),
-            SizedBox(height: 10),
+            SizedBox(height: 14),
+            const Center(
+              child: WaveformBars(bars: 22, height: 34, barWidth: 4, playing: false),
+            ),
+            SizedBox(height: 12),
             Center(
               child: Text(tr('Kikoe'),
                   style: TextStyle(
-                      fontSize: 28, fontWeight: FontWeight.w800, color: kText, letterSpacing: 0.3)),
+                      fontSize: 30, fontWeight: FontWeight.w800, color: kText, letterSpacing: -0.4)),
             ),
             SizedBox(height: 4),
             Center(

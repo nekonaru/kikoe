@@ -74,8 +74,19 @@ class _KikoeHomeState extends State<KikoeHome> {
       allowMultiple: true,
       type: FileType.custom,
       allowedExtensions: const [
-        'wav', 'mp3', 'm4a', 'flac', 'ogg', 'aac', 'wma', 'opus',
-        'mp4', 'mkv', 'mov', 'webm', 'avi',
+        'wav',
+        'mp3',
+        'm4a',
+        'flac',
+        'ogg',
+        'aac',
+        'wma',
+        'opus',
+        'mp4',
+        'mkv',
+        'mov',
+        'webm',
+        'avi',
       ],
     );
     if (result == null) return;
@@ -116,9 +127,8 @@ class _KikoeHomeState extends State<KikoeHome> {
         s.cancelCurrent();
       case 'history':
         if (!mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const HistoryScreen()),
-        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const HistoryScreen()));
     }
   }
 
@@ -133,18 +143,23 @@ class _KikoeHomeState extends State<KikoeHome> {
   Widget build(BuildContext context) {
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.keyO, control: true): _pickFiles,
+        const SingleActivator(LogicalKeyboardKey.keyO, control: true):
+            _pickFiles,
         const SingleActivator(LogicalKeyboardKey.keyO, meta: true): _pickFiles,
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _showCommands,
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _showCommands,
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+            _showCommands,
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
+            _showCommands,
         const SingleActivator(LogicalKeyboardKey.enter, control: true): () {
           if (s.items.any((i) => i.status == QueueStatus.pending)) s.start();
         },
         const SingleActivator(LogicalKeyboardKey.enter, meta: true): () {
           if (s.items.any((i) => i.status == QueueStatus.pending)) s.start();
         },
-        const SingleActivator(LogicalKeyboardKey.escape, control: true): s.cancelCurrent,
-        const SingleActivator(LogicalKeyboardKey.escape, meta: true): s.cancelCurrent,
+        const SingleActivator(LogicalKeyboardKey.escape, control: true):
+            s.cancelCurrent,
+        const SingleActivator(LogicalKeyboardKey.escape, meta: true):
+            s.cancelCurrent,
       },
       child: Focus(
         autofocus: true,
@@ -158,17 +173,17 @@ class _KikoeHomeState extends State<KikoeHome> {
                   Expanded(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ControlPanel(
-                      state: s,
-                      onPickFiles: _pickFiles,
-                      onPickOutDir: _pickOutDir,
+                      children: [
+                        _ControlPanel(
+                          state: s,
+                          onPickFiles: _pickFiles,
+                          onPickOutDir: _pickOutDir,
+                        ),
+                        Expanded(
+                          child: _QueuePanel(state: s, onPickFiles: _pickFiles),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: _QueuePanel(state: s, onPickFiles: _pickFiles),
-                    ),
-                  ],
-                ),
                   ),
                   _StatusBar(state: s),
                 ],
@@ -189,15 +204,32 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: kSurface2)),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [kSurface, kBg],
+        ),
+        border: Border(bottom: BorderSide(color: kHairline)),
       ),
       child: Row(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset('assets/icon.png', width: 44, height: 44),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: kBrandFill.withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset('assets/icon.png', width: 46, height: 46),
+            ),
           ),
           const SizedBox(width: 14),
           Column(
@@ -206,10 +238,10 @@ class _Header extends StatelessWidget {
               const Text(
                 'Kikoe',
                 style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
                   color: kText,
-                  letterSpacing: 0.2,
+                  letterSpacing: -0.3,
                 ),
               ),
               const Text(
@@ -218,32 +250,37 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(width: kSpaceLg),
+          const WaveformBars(bars: 18, height: 26, barWidth: 3, playing: false),
           const Spacer(),
+          StatusPill(text: tr('100% offline · no telemetry')),
           if (!state.ffiReady)
             Tooltip(
-              message: state.ffiError ?? tr('The kikoe_ffi library did not load. Transcription is unavailable.'),
+              message:
+                  state.ffiError ??
+                  tr(
+                    'The kikoe_ffi library did not load. Transcription is unavailable.',
+                  ),
               child: const Icon(Icons.warning_amber_rounded, color: kBrand),
             ),
           IconButton(
             tooltip: tr('History'),
             icon: const Icon(Icons.history, color: kText),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
-            ),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const HistoryScreen())),
           ),
           IconButton(
             tooltip: tr('FAQ'),
             icon: const Icon(Icons.help_outline, color: kText),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const FaqScreen()),
-            ),
+            onPressed: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const FaqScreen())),
           ),
           IconButton(
             tooltip: tr('About'),
             icon: const Icon(Icons.info_outline, color: kText),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AboutScreen()),
-            ),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const AboutScreen())),
           ),
         ],
       ),
@@ -265,40 +302,11 @@ class _StepStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labels = [tr('Choose file'), tr('Settings'), tr('Result')];
-    return Semantics(
-      label: '${tr('Step')} ${_current + 1} ${tr('of')} 3: ${labels[_current]}',
-      child: Row(
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            Expanded(
-              child: Column(
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i <= _current ? kBrandFill : kSurface2,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text('${i + 1}',
-                        style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w800, color: kText)),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(labels[i],
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: i == _current ? kText : kDim,
-                          fontWeight:
-                              i == _current ? FontWeight.w700 : FontWeight.w400)),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
+    return KikoeStepStrip(
+      current: _current,
+      labels: labels,
+      semanticsLabel:
+          '${tr('Step')} ${_current + 1} ${tr('of')} ${labels.length}: ${labels[_current]}',
     );
   }
 }
@@ -320,12 +328,14 @@ class _ControlPanel extends StatelessWidget {
     final model = s.selectedModel!;
     final downloading = s.downloadingOf(model.name);
 
-    return Container(
-      width: 340,
-      decoration: const BoxDecoration(
-        border: Border(right: BorderSide(color: kSurface2)),
-      ),
-      child: Scrollbar(
+    return Material(
+      color: kSurface,
+      child: Container(
+        width: 348,
+        decoration: const BoxDecoration(
+          border: Border(right: BorderSide(color: kHairline)),
+        ),
+        child: Scrollbar(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -337,20 +347,24 @@ class _ControlPanel extends StatelessWidget {
               isExpanded: true,
               dropdownColor: kSurface,
               items: [
-                ...kModels.map((m) => DropdownMenuItem(
-                      value: m.name,
-                      child: Text(
-                        '${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    )),
-                ...s.customModels.map((m) => DropdownMenuItem(
-                      value: m.name,
-                      child: Text(
-                        '${m.name}  ·  imported',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    )),
+                ...kModels.map(
+                  (m) => DropdownMenuItem(
+                    value: m.name,
+                    child: Text(
+                      '${m.name}  ·  ${m.sizeMb.toStringAsFixed(0)} MB',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                ...s.customModels.map(
+                  (m) => DropdownMenuItem(
+                    value: m.name,
+                    child: Text(
+                      '${m.name}  ·  imported',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
               ],
               onChanged: (v) {
                 if (v != null) s.setModel(v);
@@ -358,19 +372,27 @@ class _ControlPanel extends StatelessWidget {
             ),
             if (s.customModels.isNotEmpty) ...[
               const SizedBox(height: 4),
-              ...s.customModels.map((m) => Row(
-                    children: [
-                      Expanded(
-                        child: Text('${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
-                            style: const TextStyle(fontSize: 11, color: kDim)),
+              ...s.customModels.map(
+                (m) => Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${m.name} (${m.sizeMb.toStringAsFixed(0)} MB)',
+                        style: const TextStyle(fontSize: 11, color: kDim),
                       ),
-                      IconButton(
-                        tooltip: tr('Delete imported model'),
-                        icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
-                        onPressed: () => s.removeCustomModel(m),
+                    ),
+                    IconButton(
+                      tooltip: tr('Delete imported model'),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        size: 16,
+                        color: kDim,
                       ),
-                    ],
-                  )),
+                      onPressed: () => s.removeCustomModel(m),
+                    ),
+                  ],
+                ),
+              ),
             ],
             TextButton.icon(
               onPressed: () async {
@@ -414,7 +436,12 @@ class _ControlPanel extends StatelessWidget {
               isExpanded: true,
               dropdownColor: kSurface,
               items: AppState.formats
-                  .map((f) => DropdownMenuItem(value: f, child: Text(f.toUpperCase())))
+                  .map(
+                    (f) => DropdownMenuItem(
+                      value: f,
+                      child: Text(f.toUpperCase()),
+                    ),
+                  )
                   .toList(),
               onChanged: (v) {
                 if (v != null) s.setSaveFormat(v);
@@ -431,10 +458,7 @@ class _ControlPanel extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(
-                  onPressed: onPickOutDir,
-                  child: Text(tr('Choose…')),
-                ),
+                TextButton(onPressed: onPickOutDir, child: Text(tr('Choose…'))),
                 if (s.customOutDir != null)
                   TextButton(
                     onPressed: () => s.setCustomOutDir(null),
@@ -451,15 +475,25 @@ class _ControlPanel extends StatelessWidget {
               underline: const SizedBox.shrink(),
               items: [
                 DropdownMenuItem(value: 'fast', child: Text(tr('Fast'))),
-                DropdownMenuItem(value: 'balanced', child: Text(tr('Balanced'))),
-                DropdownMenuItem(value: 'accurate', child: Text(tr('Accurate'))),
+                DropdownMenuItem(
+                  value: 'balanced',
+                  child: Text(tr('Balanced')),
+                ),
+                DropdownMenuItem(
+                  value: 'accurate',
+                  child: Text(tr('Accurate')),
+                ),
               ],
               onChanged: (v) {
                 if (v != null) s.setSpeedMode(v);
               },
             ),
-            Text(tr('A preset sets the model and VAD. Pick any model below to override.'),
-                style: const TextStyle(fontSize: 11, color: kDim)),
+            Text(
+              tr(
+                'A preset sets the model and VAD. Pick any model below to override.',
+              ),
+              style: const TextStyle(fontSize: 11, color: kDim),
+            ),
             SizedBox(height: 18),
             _SectionLabel(tr('Threads')),
             DropdownButton<int>(
@@ -480,8 +514,10 @@ class _ControlPanel extends StatelessWidget {
               value: s.wordTimestamps,
               onChanged: s.setWordTimestamps,
               title: Text(tr('Word timestamps')),
-              subtitle: Text(tr('Precise timing for every word (slower)'),
-                  style: const TextStyle(fontSize: 12)),
+              subtitle: Text(
+                tr('Precise timing for every word (slower)'),
+                style: const TextStyle(fontSize: 12),
+              ),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -489,8 +525,10 @@ class _ControlPanel extends StatelessWidget {
               value: s.diarize,
               onChanged: s.setDiarize,
               title: Text(tr('Detect speakers')),
-              subtitle: Text(tr('Label speaker changes (experimental)'),
-                  style: const TextStyle(fontSize: 12)),
+              subtitle: Text(
+                tr('Label speaker changes (experimental)'),
+                style: const TextStyle(fontSize: 12),
+              ),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -513,14 +551,22 @@ class _ControlPanel extends StatelessWidget {
               onChanged: s.setUseVad,
               title: Text(tr('Filter silence (VAD)')),
               subtitle: s.useVad && !s.vadReady
-                  ? Text(tr('Silero model (0.9 MB) downloads once'), style: TextStyle(fontSize: 12))
-                  : Text(tr('Skip silent regions with Silero VAD'), style: TextStyle(fontSize: 12)),
+                  ? Text(
+                      tr('Silero model (0.9 MB) downloads once'),
+                      style: TextStyle(fontSize: 12),
+                    )
+                  : Text(
+                      tr('Skip silent regions with Silero VAD'),
+                      style: TextStyle(fontSize: 12),
+                    ),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
             SizedBox(height: 4),
-            Text(tr('Custom vocabulary (optional)'),
-                style: TextStyle(fontSize: 11, color: kDim, letterSpacing: 0.6)),
+            Text(
+              tr('Custom vocabulary (optional)'),
+              style: TextStyle(fontSize: 11, color: kDim, letterSpacing: 0.6),
+            ),
             const SizedBox(height: 4),
             _PromptField(state: s),
 
@@ -533,10 +579,12 @@ class _ControlPanel extends StatelessWidget {
                 dropdownColor: kSurface,
                 underline: const SizedBox.shrink(),
                 items: s.promptLibrary.keys
-                    .map((k) => DropdownMenuItem(
-                          value: k,
-                          child: Text(k, overflow: TextOverflow.ellipsis),
-                        ))
+                    .map(
+                      (k) => DropdownMenuItem(
+                        value: k,
+                        child: Text(k, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) s.applyPrompt(v);
@@ -554,7 +602,9 @@ class _ControlPanel extends StatelessWidget {
                         content: TextField(
                           controller: controller,
                           autofocus: true,
-                          decoration: InputDecoration(labelText: tr('Prompt name')),
+                          decoration: InputDecoration(
+                            labelText: tr('Prompt name'),
+                          ),
                         ),
                         actions: [
                           TextButton(
@@ -562,7 +612,8 @@ class _ControlPanel extends StatelessWidget {
                             child: Text(tr('Cancel')),
                           ),
                           FilledButton(
-                            onPressed: () => Navigator.of(ctx).pop(controller.text),
+                            onPressed: () =>
+                                Navigator.of(ctx).pop(controller.text),
                             child: Text(tr('Save')),
                           ),
                         ],
@@ -578,7 +629,11 @@ class _ControlPanel extends StatelessWidget {
                 if (s.activePromptName != null)
                   IconButton(
                     tooltip: tr('Delete prompt'),
-                    icon: const Icon(Icons.delete_outline, size: 16, color: kDim),
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: kDim,
+                    ),
                     onPressed: () => s.removePrompt(s.activePromptName!),
                   ),
               ],
@@ -602,8 +657,10 @@ class _ControlPanel extends StatelessWidget {
               value: s.autoSave,
               onChanged: s.setAutoSave,
               title: Text(tr('Save automatically')),
-              subtitle: Text(tr('Write transcripts to the output folder when done'),
-                  style: TextStyle(fontSize: 12)),
+              subtitle: Text(
+                tr('Write transcripts to the output folder when done'),
+                style: TextStyle(fontSize: 12),
+              ),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -615,7 +672,8 @@ class _ControlPanel extends StatelessWidget {
               icon: const Icon(Icons.file_open_outlined),
               label: Text(tr('Add files…')),
             ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -690,7 +748,11 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _DownloadBlock extends StatelessWidget {
-  const _DownloadBlock({required this.state, required this.model, required this.downloading});
+  const _DownloadBlock({
+    required this.state,
+    required this.model,
+    required this.downloading,
+  });
 
   final AppState state;
   final ModelEntry model;
@@ -702,8 +764,10 @@ class _DownloadBlock extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(trArgs('Downloading {model}.', {'model': model.name}),
-              style: const TextStyle(fontSize: 12, color: kText)),
+          Text(
+            trArgs('Downloading {model}.', {'model': model.name}),
+            style: const TextStyle(fontSize: 12, color: kText),
+          ),
           const SizedBox(height: 6),
           const LinearProgressIndicator(color: kBrand),
         ],
@@ -713,14 +777,21 @@ class _DownloadBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          tr('Not downloaded yet. Kikoe needs the model file on this device once; after that, everything runs offline.'),
+          tr(
+            'Not downloaded yet. Kikoe needs the model file on this device once; after that, everything runs offline.',
+          ),
           style: const TextStyle(fontSize: 12, color: kDim),
         ),
         SizedBox(height: 6),
         FilledButton.tonalIcon(
           onPressed: state.downloadSelectedModel,
           icon: const Icon(Icons.download),
-          label: Text(trArgs('Download {model} ({size} MB)', {'model': model.name, 'size': model.sizeMb.toStringAsFixed(0)})),
+          label: Text(
+            trArgs('Download {model} ({size} MB)', {
+              'model': model.name,
+              'size': model.sizeMb.toStringAsFixed(0),
+            }),
+          ),
         ),
       ],
     );
@@ -740,7 +811,10 @@ class _StartButton extends StatelessWidget {
         width: double.infinity,
         child: FilledButton.icon(
           onPressed: state.cancelCurrent,
-          style: FilledButton.styleFrom(backgroundColor: kSurface2, foregroundColor: kText),
+          style: FilledButton.styleFrom(
+            backgroundColor: kSurface2,
+            foregroundColor: kText,
+          ),
           icon: const Icon(Icons.stop),
           label: Text(tr('Cancel')),
         ),
@@ -749,12 +823,12 @@ class _StartButton extends StatelessWidget {
     final canStart = pending && state.selectedModelCached;
     return SizedBox(
       width: double.infinity,
-      height: 46,
-      child: FilledButton.icon(
+      child: BrandGradientButton(
+        label: state.selectedModelCached
+            ? tr('Transcribe')
+            : tr('Download the model first'),
+        icon: Icons.play_arrow,
         onPressed: canStart ? state.start : null,
-        style: FilledButton.styleFrom(backgroundColor: kBrandFill),
-        icon: const Icon(Icons.play_arrow),
-        label: Text(state.selectedModelCached ? tr('Transcribe') : tr('Download the model first')),
       ),
     );
   }
@@ -772,9 +846,8 @@ class _QueuePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropTarget(
-      onDragDone: (details) => state.addFiles(
-        details.files.map((f) => f.path).whereType<String>(),
-      ),
+      onDragDone: (details) =>
+          state.addFiles(details.files.map((f) => f.path).whereType<String>()),
       child: Container(
         decoration: const BoxDecoration(color: kBg),
         child: state.items.isEmpty
@@ -784,7 +857,10 @@ class _QueuePanel extends StatelessWidget {
                   padding: const EdgeInsets.all(14),
                   itemCount: state.items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => _ItemTile(item: state.items[i], state: state),
+                  itemBuilder: (context, i) => RiseIn(
+                    index: i,
+                    child: _ItemTile(item: state.items[i], state: state),
+                  ),
                 ),
               ),
       ),
@@ -803,26 +879,69 @@ class _DropHint extends StatelessWidget {
       onTap: onTap,
       child: Center(
         child: Container(
-          width: 420,
-          padding: const EdgeInsets.all(36),
+          width: 460,
+          padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
           decoration: BoxDecoration(
-            border: Border.all(color: kSurface2, width: 2, style: BorderStyle.solid),
-            borderRadius: BorderRadius.circular(16),
+            color: kSurface,
+            gradient: kGlowGradient,
+            border: Border.all(color: kSurface3),
+            borderRadius: BorderRadius.circular(kRadiusXl),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.audio_file, size: 56, color: kBrand),
-              SizedBox(height: 16),
+              const WaveformBars(bars: 26, height: 56, barWidth: 5),
+              const SizedBox(height: kSpaceLg),
               Text(
                 tr('Drop audio or video files here'),
-                style: TextStyle(fontSize: 17, color: kText, fontWeight: FontWeight.w600),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 19,
+                  color: kText,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
               ),
-              SizedBox(height: 6),
-              Text(tr('or click to browse'), style: TextStyle(color: kDim)),
-              const SizedBox(height: 14),
+              const SizedBox(height: kSpaceSm),
               Text(
-                trArgs('Supports {formats}', {'formats': _QueuePanel._supported}),
+                tr('or click to browse'),
+                style: const TextStyle(color: kDim),
+              ),
+              const SizedBox(height: kSpaceLg),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kSpaceLg,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  gradient: kBrandGradient,
+                  borderRadius: BorderRadius.circular(kRadiusPill),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.upload_file,
+                      size: 18,
+                      color: kOnBrand,
+                    ),
+                    const SizedBox(width: kSpaceSm),
+                    Text(
+                      tr('Browse files'),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: kOnBrand,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: kSpaceLg),
+              Text(
+                trArgs('Supports {formats}', {
+                  'formats': _QueuePanel._supported,
+                }),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: kDim),
               ),
@@ -842,7 +961,16 @@ class _ItemTile extends StatelessWidget {
 
   IconData get _icon {
     final ext = p.extension(item.path).toLowerCase();
-    const audio = {'.wav', '.mp3', '.m4a', '.flac', '.ogg', '.aac', '.wma', '.opus'};
+    const audio = {
+      '.wav',
+      '.mp3',
+      '.m4a',
+      '.flac',
+      '.ogg',
+      '.aac',
+      '.wma',
+      '.opus',
+    };
     return audio.contains(ext) ? Icons.audiotrack : Icons.movie;
   }
 
@@ -870,10 +998,10 @@ class _ItemTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: kSurface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(kRadiusLg),
         border: Border.all(
-          color: running ? kBrand : kSurface2,
-          width: running ? 1.6 : 1,
+          color: running ? kBrand.withValues(alpha: 0.6) : kHairline,
+          width: running ? 1.4 : 1,
         ),
       ),
       child: Padding(
@@ -890,11 +1018,14 @@ class _ItemTile extends StatelessWidget {
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: kText, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      color: kText,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (item.status == QueueStatus.done)
-                  const Icon(Icons.check_circle, color: Color(0xFF6FCF97), size: 18)
+                  const Icon(Icons.check_circle, color: kOk, size: 18)
                 else if (item.status == QueueStatus.failed)
                   const Icon(Icons.error_outline, color: kBrand, size: 18),
                 if (item.segments.isNotEmpty)
@@ -907,16 +1038,24 @@ class _ItemTile extends StatelessWidget {
                           builder: (_) => ReviewScreen(
                             title: item.name,
                             segments: item.segments
-                                .map((s) => ReviewSegment(
-                                      s.startMs,
-                                      s.endMs,
-                                      s.text,
-                                      confidence: s.confidence,
-                                      speaker: s.speaker,
-                                      words: s.words
-                                          .map((w) => ReviewWord(w.startMs, w.endMs, w.text))
-                                          .toList(),
-                                    ))
+                                .map(
+                                  (s) => ReviewSegment(
+                                    s.startMs,
+                                    s.endMs,
+                                    s.text,
+                                    confidence: s.confidence,
+                                    speaker: s.speaker,
+                                    words: s.words
+                                        .map(
+                                          (w) => ReviewWord(
+                                            w.startMs,
+                                            w.endMs,
+                                            w.text,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                )
                                 .toList(),
                           ),
                         ),
@@ -924,48 +1063,72 @@ class _ItemTile extends StatelessWidget {
                     },
                   ),
                 IconButton(
-                  icon: Icon(running ? Icons.stop_circle_outlined : Icons.close),
+                  icon: Icon(
+                    running ? Icons.stop_circle_outlined : Icons.close,
+                  ),
                   onPressed: () => state.removeItem(item),
                   tooltip: running ? tr('Cancel') : tr('Remove'),
                 ),
               ],
             ),
             SizedBox(height: 4),
-            Text(_status,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: kDim,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                )),
+            Text(
+              _status,
+              style: const TextStyle(
+                fontSize: 12,
+                color: kDim,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
             if (running) ...[
-              SizedBox(height: 8),
-              LinearProgressIndicator(value: item.progress > 0 ? item.progress / 100 : null, color: kBrand),
+              const SizedBox(height: kSpaceMd),
+              Semantics(
+                container: true,
+                label: _status,
+                value: '${item.progress}%',
+                child: ExcludeSemantics(
+                  child: WaveformBars(
+                    bars: 36,
+                    height: 34,
+                    barWidth: 4,
+                    playing: true,
+                    progress: item.progress > 0 ? item.progress / 100 : null,
+                  ),
+                ),
+              ),
             ],
             if (item.segments.isNotEmpty) ...[
               SizedBox(height: 8),
               MotionBox(
                 id: item.segments.length,
                 child: ExpansionTile(
-                title: Text(tr('Preview'), style: TextStyle(fontSize: 12, color: kDim)),
-                tilePadding: EdgeInsets.zero,
-                dense: true,
-                children: [
-                  for (final seg in item.segments.take(50))
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 1),
-                        child: Text(
-                          seg.text,
-                          style: const TextStyle(fontSize: 12, color: kText),
+                  title: Text(
+                    tr('Preview'),
+                    style: TextStyle(fontSize: 12, color: kDim),
+                  ),
+                  tilePadding: EdgeInsets.zero,
+                  dense: true,
+                  children: [
+                    for (final seg in item.segments.take(50))
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 1),
+                          child: Text(
+                            seg.text,
+                            style: const TextStyle(fontSize: 12, color: kText),
+                          ),
                         ),
                       ),
-                    ),
-                  if (item.segments.length > 50)
-                    Text(trArgs('… {count} more lines', {'count': '${item.segments.length - 50}'}),
-                        style: const TextStyle(fontSize: 12, color: kDim)),
-                ],
-              ),
+                    if (item.segments.length > 50)
+                      Text(
+                        trArgs('… {count} more lines', {
+                          'count': '${item.segments.length - 50}',
+                        }),
+                        style: const TextStyle(fontSize: 12, color: kDim),
+                      ),
+                  ],
+                ),
               ),
             ],
             if (item.status == QueueStatus.done)
@@ -982,10 +1145,16 @@ class _ItemTile extends StatelessWidget {
                               child: OutlinedButton(
                                 onPressed: () => state.saveItem(item, f),
                                 style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
                                   minimumSize: const Size(0, 30),
                                 ),
-                                child: Text(trArgs('Save {format}', {'format': f.toUpperCase()})),
+                                child: Text(
+                                  trArgs('Save {format}', {
+                                    'format': f.toUpperCase(),
+                                  }),
+                                ),
                               ),
                             ),
                         ],
@@ -993,18 +1162,31 @@ class _ItemTile extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: tr('Edit transcript'),
-                      icon: const Icon(Icons.edit_outlined, size: 18, color: kDim),
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: kDim,
+                      ),
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) => TranscriptEditorScreen(
                             segments: item.segments
-                                .map((s) => SegmentEntry(s.startMs, s.endMs, s.text))
+                                .map(
+                                  (s) =>
+                                      SegmentEntry(s.startMs, s.endMs, s.text),
+                                )
                                 .toList(),
                             onSave: (entries) {
                               state.replaceItemSegments(
                                 item,
                                 entries
-                                    .map((e) => Segment(e.startMs, e.endMs, e.text.trim()))
+                                    .map(
+                                      (e) => Segment(
+                                        e.startMs,
+                                        e.endMs,
+                                        e.text.trim(),
+                                      ),
+                                    )
                                     .toList(),
                               );
                             },
@@ -1014,13 +1196,21 @@ class _ItemTile extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: tr('Copy transcript'),
-                      icon: const Icon(Icons.content_copy, size: 18, color: kDim),
+                      icon: const Icon(
+                        Icons.content_copy,
+                        size: 18,
+                        color: kDim,
+                      ),
                       onPressed: () => state.copyTranscript(item),
                     ),
                     if (item.outputPath != null)
                       IconButton(
                         tooltip: tr('Open output folder'),
-                        icon: const Icon(Icons.folder_open, size: 18, color: kDim),
+                        icon: const Icon(
+                          Icons.folder_open,
+                          size: 18,
+                          color: kDim,
+                        ),
                         onPressed: () => state.revealInFolder(item.outputPath!),
                       ),
                   ],
@@ -1045,7 +1235,7 @@ class _StatusBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: kSurface2)),
+        border: Border(top: BorderSide(color: kHairline)),
       ),
       child: Row(
         children: [

@@ -5,6 +5,23 @@ Semua perubahan penting Kikoe didokumentasikan di sini. Formatnya mengikuti
 
 ## Belum dirilis
 
+## v4.4.0
+
+Redesain visual penuh di sekitar waveform yang hidup, yaitu tanda suara pada logo Kikoe. Mesin dan alur kerja sama, tampilannya baru.
+
+### Fitur baru
+
+- **Waveform yang hidup.** Kartu pemilih berkas, zona jatuh desktop, dan pekerjaan yang berjalan menampilkan waveform beranimasi. Saat transkripsi berjalan, waveform terisi dari kiri ke kanan dengan gradien merek, sehingga progres terbaca sebagai suara yang ditulis.
+- **Aksi utama bergradien.** Transcribe dan Browse memakai gradien koral ke amber dengan bayangan hangat yang lembut. Keadaan nonaktif tetap tenang, bukan gradien mati.
+
+### Peningkatan
+
+- **Palet studio hangat.** Permukaan tinta hangat yang dalam dengan border hairline alih-alih bayangan, tombol, chip, dan dialog berbentuk pil, serta satu skala tipografi bersama di kedua aplikasi.
+- **Strip langkah terhubung.** Langkah selesai menampilkan tanda centang, langkah aktif disc gradien, dan langkah berikutnya outline yang tenang, semuanya terhubung satu garis.
+- **Animasi masuk bertahap.** Bagian naik dan memudar saat aplikasi pertama dibuka, dan `MotionBox` kini juga naik selagi memudar. Gerakan dikurangi tetap melewati animasi sepenuhnya.
+- **Kontrol yang terasa native.** Switch, bilah navigasi, tombol tersegmentasi, scrollbar, dan snackbar semuanya memakai token bersama, bukan bawaan platform.
+- **Pil offline dan motif Tentang.** Header desktop membawa pil status berisi janji offline, dan Tentang menampilkan waveform di bawah ikon.
+
 ## v4.3.1
 
 Perbaikan konten kebijakan privasi di dalam aplikasi.
